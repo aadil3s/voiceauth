@@ -1,0 +1,7 @@
+reference,seed,decision_agreement,chunk_agreement,both,n_decision_differs,a_more_chunks,b_more_chunks
+hysteresis (3 constants),11,0.9878125,0.850625,0.850625,39,0,478
+hysteresis (3 constants),22,0.9859375,0.834375,0.834375,45,0,530
+hysteresis (3 constants),33,0.988125,0.841875,0.841875,38,0,506
+per-chunk (10 constants),11,0.986875,0.721875,0.72,42,0,890
+per-chunk (10 constants),22,0.984375,0.6965625,0.6965625,50,0,971
+per-chunk (10 constants),33,0.9871875,0.70875,0.7071875,41,0,932

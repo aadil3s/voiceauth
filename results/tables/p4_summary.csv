@@ -1,0 +1,3 @@
+duration_s,n_speakers,eer_median_pct,eer_q1_pct,eer_q3_pct,eer_iqr_pct,eer_mean_pct,eer_std_pct,eer_min_pct,eer_max_pct,pooled_eer_pct,per_speaker_far_floor,per_speaker_frr_floor,pooled_far_floor_naive,n_unique_impostor_utterances
+5.0,30,0.0,0.0,0.0,0.0,0.04666666666666666,0.15252661346824672,0.0,0.7,0.5,0.001,0.05,3.3333333333333335e-05,1000
+1.0,30,1.95,0.825,5.0,4.175,3.5533333333333337,3.6910640773344077,0.0,15.0,4.166666666666666,0.001,0.05,3.3333333333333335e-05,1000

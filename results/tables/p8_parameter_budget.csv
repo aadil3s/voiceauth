@@ -1,0 +1,8 @@
+component,parameters,trainable,vs_budget,ships
+encoder: checkpoint total (includes classifier),22150912,0,22.150912,False
+encoder: inference backbone (ECAPA_TDNN),20767552,0,20.767552,True
+"encoder: classifier (VoxCeleb speaker-ID head, 0 calls)",1383360,0,1.38336,False
+PPO policy,9220,9220,0.00922,
+hysteresis (hand-tuned),3,0,3e-06,
+per-chunk (hand-tuned),10,0,1e-05,
+TOTAL shipped (backbone + PPO policy),20776772,9220,20.776772,True

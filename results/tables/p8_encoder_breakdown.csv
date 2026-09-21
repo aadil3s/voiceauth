@@ -1,0 +1,9 @@
+module,type,parameters,share_pct
+mfa.conv.conv,Conv1d,9440256,45.45675869741412
+fc.conv,Conv1d,1179840,5.681170318003778
+asp.tdnn.conv.conv,Conv1d,1179776,5.680862144946116
+blocks.1.tdnn2.conv.conv,Conv1d,1049600,5.054038145661077
+blocks.1.tdnn1.conv.conv,Conv1d,1049600,5.054038145661077
+blocks.2.tdnn2.conv.conv,Conv1d,1049600,5.054038145661077
+blocks.2.tdnn1.conv.conv,Conv1d,1049600,5.054038145661077
+blocks.3.tdnn1.conv.conv,Conv1d,1049600,5.054038145661077

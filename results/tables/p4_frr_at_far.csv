@@ -1,0 +1,13 @@
+duration_s,scope,target_far,measurable,frr_pct,threshold,achieved_far,note
+5.0,pooled,0.01,True,0.16666666666666669,0.3841722905635834,0.01,
+5.0,pooled,0.001,True,1.3333333333333335,0.4667578935623169,0.001,
+5.0,pooled,0.0001,False,,,,target FAR 0.01% is below the resolution floor 0.100%
+5.0,per_speaker_median,0.01,True,0.0,,,30/30 speakers measurable
+5.0,per_speaker_median,0.001,True,0.0,,,30/30 speakers measurable
+5.0,per_speaker_median,0.0001,False,,,,0/30 speakers measurable
+1.0,pooled,0.01,True,9.0,0.31769412755966187,0.01,
+1.0,pooled,0.001,True,22.666666666666664,0.3984600603580475,0.001,
+1.0,pooled,0.0001,False,,,,target FAR 0.01% is below the resolution floor 0.100%
+1.0,per_speaker_median,0.01,True,5.0,,,30/30 speakers measurable
+1.0,per_speaker_median,0.001,True,20.0,,,30/30 speakers measurable
+1.0,per_speaker_median,0.0001,False,,,,0/30 speakers measurable

@@ -1,0 +1,53 @@
+policy,chunks_used,action,score_from,score_to
+PPO seed 11,1,reject,-0.2,0.185
+PPO seed 11,1,request more audio,0.1875,0.33749999999999997
+PPO seed 11,1,accept,0.34,0.9
+PPO seed 11,2,reject,-0.2,0.22499999999999998
+PPO seed 11,2,request more audio,0.22749999999999998,0.32749999999999996
+PPO seed 11,2,accept,0.33,0.9
+PPO seed 11,3,reject,-0.2,0.26
+PPO seed 11,3,request more audio,0.2625,0.3
+PPO seed 11,3,accept,0.30250000000000005,0.9
+PPO seed 11,4,reject,-0.2,0.2875
+PPO seed 11,4,accept,0.29,0.9
+PPO seed 11,5,reject,-0.2,0.30750000000000005
+PPO seed 11,5,accept,0.31,0.9
+PPO seed 22,1,reject,-0.2,0.195
+PPO seed 22,1,request more audio,0.1975,0.315
+PPO seed 22,1,accept,0.31749999999999995,0.9
+PPO seed 22,2,reject,-0.2,0.2475
+PPO seed 22,2,request more audio,0.25,0.30750000000000005
+PPO seed 22,2,accept,0.31,0.9
+PPO seed 22,3,reject,-0.2,0.2875
+PPO seed 22,3,accept,0.29,0.9
+PPO seed 22,4,reject,-0.2,0.31
+PPO seed 22,4,accept,0.31249999999999994,0.9
+PPO seed 22,5,reject,-0.2,0.33249999999999996
+PPO seed 22,5,accept,0.335,0.9
+PPO seed 33,1,reject,-0.2,0.1925
+PPO seed 33,1,request more audio,0.195,0.33749999999999997
+PPO seed 33,1,accept,0.34,0.9
+PPO seed 33,2,reject,-0.2,0.2375
+PPO seed 33,2,request more audio,0.24,0.33249999999999996
+PPO seed 33,2,accept,0.335,0.9
+PPO seed 33,3,reject,-0.2,0.2775
+PPO seed 33,3,request more audio,0.27999999999999997,0.30750000000000005
+PPO seed 33,3,accept,0.31,0.9
+PPO seed 33,4,reject,-0.2,0.30750000000000005
+PPO seed 33,4,accept,0.31,0.9
+PPO seed 33,5,reject,-0.2,0.33
+PPO seed 33,5,accept,0.33249999999999996,0.9
+hysteresis,1,reject,-0.2,0.16749999999999998
+hysteresis,1,request more audio,0.16999999999999998,0.34249999999999997
+hysteresis,1,accept,0.34500000000000003,0.9
+hysteresis,2,reject,-0.2,0.16749999999999998
+hysteresis,2,request more audio,0.16999999999999998,0.34249999999999997
+hysteresis,2,accept,0.34500000000000003,0.9
+hysteresis,3,reject,-0.2,0.16749999999999998
+hysteresis,3,request more audio,0.16999999999999998,0.34249999999999997
+hysteresis,3,accept,0.34500000000000003,0.9
+hysteresis,4,reject,-0.2,0.16749999999999998
+hysteresis,4,request more audio,0.16999999999999998,0.34249999999999997
+hysteresis,4,accept,0.34500000000000003,0.9
+hysteresis,5,reject,-0.2,0.2475
+hysteresis,5,accept,0.25,0.9

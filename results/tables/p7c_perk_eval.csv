@@ -1,0 +1,2 @@
+policy,n_runs,accuracy_pct,balanced_accuracy_pct,far_pct,frr_pct,mean_chunks,mean_reward_balanced,mean_reward_pool,forced_pct,balanced_accuracy_std,far_std,frr_std,mean_chunks_std,mean_reward_balanced_std
+"per-chunk (hand-tuned, 10 constants)",1,97.34375,98.58333333333333,2.833333333333333,0.0,1.5528125,0.9048249999999999,0.869234375,0.0,,,,,
