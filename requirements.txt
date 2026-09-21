@@ -1,0 +1,24 @@
+# Developed on Windows with CPU-only PyTorch (the +cpu build). Install torch and
+# torchaudio from the CPU wheel index first if you do not want the CUDA build:
+#   pip install torch==2.13.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+# then: pip install -r requirements.txt
+
+torch==2.13.0
+torchaudio==2.11.0
+speechbrain==1.1.0
+
+gymnasium==1.3.0
+stable-baselines3==2.9.0
+tensorboard==2.21.0
+
+numpy==2.5.2
+scipy==1.18.0
+pandas==3.0.5
+scikit-learn==1.9.0
+matplotlib==3.11.1
+
+soundfile==0.14.0
+librosa==1.0.0
+
+# Only needed for src/p2_record.py, the unused personal-recording path.
+sounddevice==0.5.6

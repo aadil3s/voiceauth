@@ -1,0 +1,71 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# All data: LibriSpeech corpus, cached embeddings, archives, personal audio.
+# Everything under data/ is either large, downloadable, or private.
+# Note: this is "data/*" rather than "data/", because git will not descend
+# into a directory ignored as "data/", and the negations below would then
+# never be considered.
+data/*
+
+# Re-include only the small top-level JSON manifests. They are tiny, contain
+# only public LibriSpeech speaker and utterance IDs, and are what makes the
+# results reproducible.
+!data/*.json
+
+# Belt and braces: the big subfolders stay excluded no matter what.
+data/librispeech/
+data/embeddings/
+data/personal/
+
+# Trained model binaries and framework caches.
+# models/ also holds the downloaded ECAPA encoder checkpoints (~170 MB).
+models/*
+
+# But keep the three trained PPO policies. They are ~139 KB each and let the
+# Phase 7 evaluation reproduce without a 16-minute retrain.
+!models/ppo_seed*.zip
+*.pt
+*.pth
+*.onnx
+huggingface/
+torch_cache/
+.cache/
+
+# Audio, never committed
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+
+# Derived embeddings and templates
+*.npy
+*.npz
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# TensorBoard run logs and per-episode monitor CSVs (large, regenerable)
+results/tensorboard/
+results/monitor/
+
+# Runtime logs
+logs/
+*.log
+
+# Working PRDs and task briefs, not part of the published project
+PRD_*.md
