@@ -1,0 +1,129 @@
+{
+  "torch": "2.13.0+cpu",
+  "speechbrain_lazy_modules_defused": [
+    "speechbrain.k2_integration",
+    "speechbrain.wordemb",
+    "speechbrain.lobes.models.huggingface_transformers",
+    "speechbrain.lobes.models.spacy",
+    "speechbrain.lobes.models.flair"
+  ],
+  "inline_norm_check": {
+    "max_abs_diff": 0.0,
+    "identical": true
+  },
+  "attempts": [
+    {
+      "label": "TorchScript exporter, opset 17",
+      "file": "optionA_torchscript_op17.onnx",
+      "ok": false,
+      "error_type": "SymbolicValueError",
+      "error": "STFT does not currently support complex types  [Caused by the value '289 defined in (%289 : Float(*, *, strides=[16400, 1], requires_grad=0, device=cpu) = onnx::Reshape[allowzero=0](%278, %288), scope: __main__.OptionAModel::/speechbrain.lobes.features.Fbank::compute_features/speechbrain.processing.features.STFT::compute_STFT # F:\\1. Research\\voiceauth\\.venv\\Lib\\site-packages\\torch\\functional.py:6"
+    },
+    {
+      "label": "dynamo exporter, opset 17",
+      "file": "optionA_dynamo_op17.onnx",
+      "ok": true,
+      "onnx": {
+        "total_mb": 84.04,
+        "graph_file_mb": 0.61,
+        "external_data_file": "optionA_dynamo_op17.onnx.data",
+        "n_ops": 246,
+        "has_stft_op": true,
+        "op_census": {
+          "Pad": 39,
+          "Conv": 38,
+          "Relu": 33,
+          "BatchNormalization": 31,
+          "Add": 23,
+          "Mul": 11,
+          "ReduceSum": 8,
+          "Div": 6,
+          "Concat": 6,
+          "Unsqueeze": 5,
+          "Sub": 5,
+          "Pow": 4,
+          "Clip": 4,
+          "Reshape": 3,
+          "Transpose": 3,
+          "Split": 3,
+          "Sigmoid": 3,
+          "Max": 2,
+          "Sqrt": 2,
+          "Expand": 2,
+          "Tile": 2,
+          "STFT": 1,
+          "Identity": 1,
+          "Neg": 1,
+          "Min": 1,
+          "MatMul": 1,
+          "Log": 1,
+          "ReduceMax": 1,
+          "ReduceMean": 1,
+          "Tanh": 1,
+          "Where": 1,
+          "Softmax": 1,
+          "Squeeze": 1,
+          "ReduceL2": 1
+        }
+      },
+      "parity": {
+        "max_abs_diff": 5.3942203521728516e-06,
+        "min_cosine": 1.0,
+        "passes_0_999": true
+      }
+    },
+    {
+      "label": "dynamo exporter, opset 20",
+      "file": "optionA_dynamo_op20.onnx",
+      "ok": true,
+      "onnx": {
+        "total_mb": 84.04,
+        "graph_file_mb": 0.61,
+        "external_data_file": "optionA_dynamo_op20.onnx.data",
+        "n_ops": 246,
+        "has_stft_op": true,
+        "op_census": {
+          "Pad": 39,
+          "Conv": 38,
+          "Relu": 33,
+          "BatchNormalization": 31,
+          "Add": 23,
+          "Mul": 11,
+          "ReduceSum": 8,
+          "Div": 6,
+          "Concat": 6,
+          "Unsqueeze": 5,
+          "Sub": 5,
+          "Pow": 4,
+          "Clip": 4,
+          "Reshape": 3,
+          "Transpose": 3,
+          "Split": 3,
+          "Sigmoid": 3,
+          "Max": 2,
+          "Sqrt": 2,
+          "Expand": 2,
+          "Tile": 2,
+          "STFT": 1,
+          "Identity": 1,
+          "Neg": 1,
+          "Min": 1,
+          "MatMul": 1,
+          "Log": 1,
+          "ReduceMax": 1,
+          "ReduceMean": 1,
+          "Tanh": 1,
+          "Where": 1,
+          "Softmax": 1,
+          "Squeeze": 1,
+          "ReduceL2": 1
+        }
+      },
+      "parity": {
+        "max_abs_diff": 5.3942203521728516e-06,
+        "min_cosine": 1.0,
+        "passes_0_999": true
+      }
+    }
+  ]
+}

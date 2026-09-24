@@ -69,3 +69,18 @@ logs/
 
 # Working PRDs and task briefs, not part of the published project
 PRD_*.md
+
+# ---------------------------------------------------------------------------
+# Deployment phase (deploy/)
+# ---------------------------------------------------------------------------
+# Exported ONNX models and their external weight side-car files. Large and
+# fully regenerable from the scripts in deploy/. The *.onnx rule above already
+# covers the graph files; this catches the weights that sit beside them.
+deploy/models/
+*.onnx.data
+
+# Personal voice recordings and any result derived from them (Phase 3 onwards).
+# These are kept out of git AND kept separate from the LibriSpeech results, so
+# that personal audio never reaches the research numbers. See PRD section 3.
+deploy/personal/
+results/personal/

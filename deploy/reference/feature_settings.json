@@ -1,0 +1,111 @@
+{
+  "settings": {
+    "audio": {
+      "sample_rate_hz": 16000,
+      "channels": 1,
+      "dtype": "float32 in roughly [-1, 1]",
+      "chunk_seconds": 1.0,
+      "chunk_samples": 16000
+    },
+    "stft": {
+      "n_fft": 400,
+      "win_length_samples": 400,
+      "win_length_ms": 25.0,
+      "hop_length_samples": 160,
+      "hop_length_ms": 10.0,
+      "window": "hamming",
+      "window_periodic": true,
+      "window_first_5": [
+        0.08000001,
+        0.08005676,
+        0.08022702,
+        0.08051068,
+        0.08090773
+      ],
+      "center": true,
+      "pad_mode": "constant",
+      "onesided": true,
+      "normalized_stft": false,
+      "n_freq_bins": 201
+    },
+    "magnitude": {
+      "operation": "real^2 + imag^2, i.e. a power spectrogram",
+      "power_arg": 1
+    },
+    "mel_filterbank": {
+      "n_mels": 80,
+      "f_min_hz": 0,
+      "f_max_hz": 8000,
+      "filter_shape": "triangular",
+      "mel_scale_formula": "mel = 2595 * log10(1 + hz / 700)",
+      "power_spectrogram": 2,
+      "log_multiplier": 10,
+      "amin": 1e-10,
+      "ref_value": 1.0,
+      "top_db": 80.0,
+      "db_multiplier": 0.0,
+      "f_central_first_3_hz": [
+        22.1201,
+        44.9391,
+        68.4793
+      ],
+      "f_central_last_3_hz": [
+        7224.7407,
+        7475.1636,
+        7733.501
+      ]
+    },
+    "normalisation": {
+      "class": "InputNormalization",
+      "norm_type": "sentence",
+      "mean_norm": true,
+      "std_norm": false,
+      "meaning": "subtract the per-chunk mean of each mel bin over time; do NOT divide by the standard deviation"
+    },
+    "embedding_model": {
+      "class": "ECAPA_TDNN",
+      "input_size": 80,
+      "output_dim": 192,
+      "n_parameters": 20767552
+    },
+    "post_embedding": {
+      "mean_var_norm_emb_applied": false,
+      "why": "encode_batch is called with the default normalize=False in src/encoder.py, so the global embedding normaliser in hyperparams.yaml is loaded but never used",
+      "l2_normalise_applied": true,
+      "where": "src/encoder.py, after encode_batch, so cosine == dot product"
+    },
+    "deltas_and_context": {
+      "deltas": false,
+      "context": false,
+      "note": "both off, so the feature matrix is exactly n_mels wide"
+    }
+  },
+  "shapes": {
+    "waveform": [
+      1,
+      16000
+    ],
+    "after_fbank": [
+      1,
+      101,
+      80
+    ],
+    "after_mean_var_norm": [
+      1,
+      101,
+      80
+    ],
+    "embedding": [
+      1,
+      1,
+      192
+    ],
+    "frames_per_1s_chunk": 101,
+    "frame_count_formula": "floor(chunk_samples / hop) + 1 = floor(16000 / 160) + 1"
+  },
+  "stage_decomposition_check": {
+    "max_abs_diff": 0.0,
+    "cosine": 1.0000001192092896,
+    "matches": true
+  }
+}

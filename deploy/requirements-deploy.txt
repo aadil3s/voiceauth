@@ -1,0 +1,9 @@
+# Extra packages for the on-device deployment phase only.
+# The Phase 1-8 research code does not need any of these.
+#
+# Install into the same .venv as requirements.txt:
+#   .venv\Scripts\python.exe -m pip install -r deploy\requirements-deploy.txt
+
+onnx==1.23.0                 # the model file format and its graph checker
+onnxruntime==1.30.0          # runs ONNX models on the desktop, for parity checks
+onnxconverter-common==1.16.0 # fp16 conversion helper
