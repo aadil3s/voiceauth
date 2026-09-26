@@ -1,0 +1,201 @@
+{
+  "torch": "2.13.0+cpu",
+  "encoder": {
+    "file": "encoder_fp32.onnx",
+    "size_mb": 84.05,
+    "opset": 18,
+    "lazy_modules_defused": [
+      "speechbrain.k2_integration",
+      "speechbrain.wordemb",
+      "speechbrain.lobes.models.huggingface_transformers",
+      "speechbrain.lobes.models.spacy",
+      "speechbrain.lobes.models.flair"
+    ],
+    "input": "waveform float32 (1, samples), 16 kHz mono, 8000 <= samples <= 192000",
+    "output": "embedding float32 (1, 192), L2-normalised"
+  },
+  "encoder_parity": {
+    "n_clips": 20,
+    "min_cosine": 0.9999991059303284,
+    "max_abs_diff": 0.00039333850145339966,
+    "passes_0_999": true,
+    "clips": [
+      {
+        "clip": "genuine/777",
+        "file": "LibriSpeech/dev-clean/777/126732/777-126732-0003.flac",
+        "min_cos_1s_chunks": 0.9999998807907104,
+        "cos_5s": 1.0000001192092896,
+        "max_abs_diff": 9.96217131614685e-05
+      },
+      {
+        "clip": "genuine/1919",
+        "file": "LibriSpeech/dev-clean/1919/142785/1919-142785-0001.flac",
+        "min_cos_1s_chunks": 1.0,
+        "cos_5s": 1.0,
+        "max_abs_diff": 4.192441701889038e-05
+      },
+      {
+        "clip": "genuine/2086",
+        "file": "LibriSpeech/dev-clean/2086/149220/2086-149220-0001.flac",
+        "min_cos_1s_chunks": 0.9999999403953552,
+        "cos_5s": 1.0,
+        "max_abs_diff": 7.913634181022644e-05
+      },
+      {
+        "clip": "genuine/2277",
+        "file": "LibriSpeech/dev-clean/2277/149874/2277-149874-0000.flac",
+        "min_cos_1s_chunks": 0.9999998807907104,
+        "cos_5s": 1.0000001192092896,
+        "max_abs_diff": 8.260458707809448e-05
+      },
+      {
+        "clip": "genuine/2412",
+        "file": "LibriSpeech/dev-clean/2412/153947/2412-153947-0002.flac",
+        "min_cos_1s_chunks": 1.0,
+        "cos_5s": 1.0000001192092896,
+        "max_abs_diff": 6.665661931037903e-05
+      },
+      {
+        "clip": "genuine/3752",
+        "file": "LibriSpeech/dev-clean/3752/4943/3752-4943-0000.flac",
+        "min_cos_1s_chunks": 0.9999998807907104,
+        "cos_5s": 0.9999999403953552,
+        "max_abs_diff": 0.00010573118925094604
+      },
+      {
+        "clip": "genuine/5338",
+        "file": "LibriSpeech/dev-clean/5338/24615/5338-24615-0002.flac",
+        "min_cos_1s_chunks": 0.9999998807907104,
+        "cos_5s": 1.0,
+        "max_abs_diff": 9.138137102127075e-05
+      },
+      {
+        "clip": "genuine/5536",
+        "file": "LibriSpeech/dev-clean/5536/43358/5536-43358-0002.flac",
+        "min_cos_1s_chunks": 0.9999999403953552,
+        "cos_5s": 1.0000001192092896,
+        "max_abs_diff": 7.703900337219238e-05
+      },
+      {
+        "clip": "genuine/6345",
+        "file": "LibriSpeech/dev-clean/6345/64257/6345-64257-0005.flac",
+        "min_cos_1s_chunks": 1.0,
+        "cos_5s": 1.0,
+        "max_abs_diff": 6.162002682685852e-05
+      },
+      {
+        "clip": "genuine/7976",
+        "file": "LibriSpeech/dev-clean/7976/105575/7976-105575-0005.flac",
+        "min_cos_1s_chunks": 0.9999998807907104,
+        "cos_5s": 1.0000001192092896,
+        "max_abs_diff": 7.559824734926224e-05
+      },
+      {
+        "clip": "impostor/174",
+        "file": "LibriSpeech/dev-clean/174/168635/174-168635-0005.flac",
+        "min_cos_1s_chunks": 0.9999999403953552,
+        "cos_5s": 1.0000001192092896,
+        "max_abs_diff": 6.75395131111145e-05
+      },
+      {
+        "clip": "impostor/328",
+        "file": "LibriSpeech/train-clean-100/328/129766/328-129766-0001.flac",
+        "min_cos_1s_chunks": 1.0,
+        "cos_5s": 1.0000001192092896,
+        "max_abs_diff": 4.4018030166625977e-05
+      },
+      {
+        "clip": "impostor/412",
+        "file": "LibriSpeech/train-clean-100/412/126975/412-126975-0003.flac",
+        "min_cos_1s_chunks": 0.9999991059303284,
+        "cos_5s": 0.9999998807907104,
+        "max_abs_diff": 0.00039333850145339966
+      },
+      {
+        "clip": "impostor/1334",
+        "file": "LibriSpeech/train-clean-100/1334/135589/1334-135589-0005.flac",
+        "min_cos_1s_chunks": 1.0,
+        "cos_5s": 1.0,
+        "max_abs_diff": 3.725942224264145e-05
+      },
+      {
+        "clip": "impostor/2078",
+        "file": "LibriSpeech/dev-clean/2078/142845/2078-142845-0004.flac",
+        "min_cos_1s_chunks": 0.9999998807907104,
+        "cos_5s": 1.0,
+        "max_abs_diff": 6.318464875221252e-05
+      },
+      {
+        "clip": "impostor/2391",
+        "file": "LibriSpeech/train-clean-100/2391/145015/2391-145015-0010.flac",
+        "min_cos_1s_chunks": 0.9999998807907104,
+        "cos_5s": 1.0,
+        "max_abs_diff": 8.115917444229126e-05
+      },
+      {
+        "clip": "impostor/3536",
+        "file": "LibriSpeech/dev-clean/3536/23268/3536-23268-0000.flac",
+        "min_cos_1s_chunks": 0.9999999403953552,
+        "cos_5s": 1.0,
+        "max_abs_diff": 6.069988012313843e-05
+      },
+      {
+        "clip": "impostor/3699",
+        "file": "LibriSpeech/train-clean-100/3699/175950/3699-175950-0005.flac",
+        "min_cos_1s_chunks": 0.9999998807907104,
+        "cos_5s": 1.0,
+        "max_abs_diff": 0.00011414708569645882
+      },
+      {
+        "clip": "impostor/4362",
+        "file": "LibriSpeech/train-clean-100/4362/15663/4362-15663-0002.flac",
+        "min_cos_1s_chunks": 0.9999999403953552,
+        "cos_5s": 0.9999999403953552,
+        "max_abs_diff": 7.28219747543335e-05
+      },
+      {
+        "clip": "impostor/4397",
+        "file": "LibriSpeech/train-clean-100/4397/15666/4397-15666-0004.flac",
+        "min_cos_1s_chunks": 0.9999998807907104,
+        "cos_5s": 1.0,
+        "max_abs_diff": 8.137966506183147e-05
+      }
+    ]
+  },
+  "ship_seed": 11,
+  "policies": [
+    {
+      "seed": 11,
+      "file": "policy_seed11.onnx",
+      "actor_parameters": 4675,
+      "size_kb": 19.5,
+      "parity": {
+        "n_observations": 100000,
+        "action_agreement": 1.0,
+        "max_abs_logit_diff": 1.9073486328125e-05
+      }
+    },
+    {
+      "seed": 22,
+      "file": "policy_seed22.onnx",
+      "actor_parameters": 4675,
+      "size_kb": 19.5,
+      "parity": {
+        "n_observations": 100000,
+        "action_agreement": 1.0,
+        "max_abs_logit_diff": 1.9073486328125e-05
+      }
+    },
+    {
+      "seed": 33,
+      "file": "policy_seed33.onnx",
+      "actor_parameters": 4675,
+      "size_kb": 19.5,
+      "parity": {
+        "n_observations": 100000,
+        "action_agreement": 1.0,
+        "max_abs_logit_diff": 1.71661376953125e-05
+      }
+    }
+  ]
+}
