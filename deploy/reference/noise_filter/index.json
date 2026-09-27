@@ -1,0 +1,33 @@
+{
+  "frame": 512,
+  "hop": 256,
+  "noise_percentile": 20.0,
+  "floor": 0.1,
+  "percentile_to_mean": 4.481420117724551,
+  "cases": [
+    {
+      "name": "speech_cafe_10db_1s",
+      "samples": 16000,
+      "in_power": 0.0013948354587171796,
+      "out_power": 0.0013261629902431174
+    },
+    {
+      "name": "cafe_noise_1s",
+      "samples": 16000,
+      "in_power": 2.2897494141943754e-05,
+      "out_power": 1.0276514997362876e-05
+    },
+    {
+      "name": "silence_1s",
+      "samples": 16000,
+      "in_power": 0.0,
+      "out_power": 0.0
+    },
+    {
+      "name": "speech_cafe_10db_5s",
+      "samples": 80000,
+      "in_power": 0.0007951571997481448,
+      "out_power": 0.0007183496781652645
+    }
+  ]
+}

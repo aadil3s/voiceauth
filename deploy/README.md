@@ -37,6 +37,8 @@ exporter will not run without it.
 | `evaluate_precision.py` | Re-runs the LibriSpeech evaluation for each precision (step 6) |
 | `make_reference.py` | Writes the 10-clip reference set for the Android parity test (step 7) |
 | `export_baselines.py` | Phase 4: the hand-tuned rule's constants and the observation contract for the app |
+| `noise.py` | Phase 5: noise mixing at a set SNR, and the app's filter (reference for its Java port) |
+| `noise_eval.py` | Phase 5: EER and policy results per noise option and SNR, with DEMAND noise |
 | `test_deploy.py` | Checks every shippable model against the research code |
 | `reference/` | JSON records of every measurement, for the write-up |
 | `models/` | Exported ONNX files. Gitignored, regenerate with the scripts |
@@ -52,6 +54,8 @@ python -m deploy.test_deploy          about 2 min
 python -m deploy.evaluate_precision   about 25 min (embeddings cached after)
 python -m deploy.make_reference       about 1 min
 python -m deploy.export_baselines     about 1 min
+python -m deploy.noise                seconds (writes the filter reference)
+python -m deploy.noise_eval           about 70 min (needs data/noise/demand)
 ```
 
 ## Two concepts, briefly
@@ -282,3 +286,61 @@ build copies into the app and its tests.
   `src.p6_env.VerificationEnv` itself, with all 617 observations it produced.
   The app's unit test must reproduce every one to 1e-6, which guards the PRD's
   "common silent failure" of a policy input built differently from training.
+
+## Android Phase 5: noise handling
+
+**Options.** Sankar has not yet confirmed what the "Eurokit" toolkit is, so
+no toolkit is in this round (RNNoise, the PRD's fallback, is skipped with it).
+Three options remain: no processing; Android's built-in `NoiseSuppressor`;
+and the app's own filter (`noise.py`, ported to Java). The filter is a
+Wiener-style spectral gain: 32 ms frames at 50% overlap, noise power per
+frequency from the 20th percentile of that frequency's power across the
+segment (scaled by 4.48 to the mean it implies for noise), gain
+`max(1 - noise/power, 0.1)`, overlap-add with a square-root Hann window. It is
+stateless per one-second chunk, reconstructs its input exactly when every
+gain is 1, and the Java port matches it to 1e-5 on four reference cases.
+
+**Noise.** Six DEMAND environments (CC BY 4.0), one per category, channel 1
+at 16 kHz, in `data/noise/demand` (gitignored). Each test utterance gets one
+environment and one five-second stretch of it, fixed by a checksum of its
+file name, so every option and SNR sees the same noise. Enrolment templates
+stay clean; with the filter on they are filtered too, as the app would.
+
+**Results** (fp16 encoder, 30 speakers for EER, the 3,200-episode held-out
+pool for the policy; `results/tables/deploy_noise_eval.csv`):
+
+| Filter | SNR | EER 1 chunk | EER 5 chunks | PPO bal. acc. | FAR | FRR | Audio |
+|---|---|---|---|---|---|---|---|
+| none | clean | 4.17% | 1.01% | 98.98% | 2.03% | 0.00% | 1.19 s |
+| none | 20 dB | 4.33% | 1.00% | 98.82% | 1.87% | 0.50% | 1.16 s |
+| none | 10 dB | 5.17% | 1.33% | 97.98% | 1.53% | 2.50% | 1.14 s |
+| none | 5 dB | 6.49% | 1.80% | 95.45% | 1.60% | 7.50% | 1.13 s |
+| app filter | clean | 4.67% | 1.17% | 98.45% | 3.10% | 0.00% | 1.23 s |
+| app filter | 20 dB | 5.19% | 1.15% | 98.57% | 2.87% | 0.00% | 1.21 s |
+| app filter | 10 dB | 5.67% | 1.50% | 98.33% | 2.33% | 1.00% | 1.17 s |
+| app filter | 5 dB | 6.67% | 1.94% | 95.53% | 1.93% | 7.00% | 1.17 s |
+
+The clean, unfiltered row reproduces Phase 1 step 6 exactly.
+
+- Noise mostly costs genuine users: at 5 dB the policy rejects 7.5% of them,
+  while its false accepts barely move.
+- The filter does not lower EER at any SNR; it is slightly worse everywhere,
+  by 0.1 to 0.9 points. It removes some speaker detail along with the noise,
+  which is the outcome the PRD said to report either way.
+- Its better policy accuracy at 10 dB is a trade, not a gain: fewer genuine
+  rejections, more impostors accepted (FAR 3.10% against 2.03% on clean
+  speech). For an authentication system that is the wrong direction.
+- By environment (`deploy_noise_by_environment.csv`), cafeteria noise, which
+  is other people talking, is the hardest (5-chunk EER 1.9-2.8%); car and
+  kitchen noise barely matter. Per-environment figures rest on about 100
+  genuine trials each, so small differences there are noise.
+
+**Latency.** The filter costs 1.0 ms per one-second chunk on the desktop and
+6.8 ms (p90 12.7) on the Wear OS 5 emulator, about 4% on top of the encoder;
+38.9 ms per five-second enrolment sample. Android's `NoiseSuppressor` runs
+inside the audio system, before the app receives samples, so its cost is not
+measurable from an app; `isAvailable()` is false on the emulator. It can
+only be tried, and its accuracy only judged live, on the Galaxy Watch 4.
+
+**Recommendation.** Leave noise handling off by default. The app keeps the
+filter as a Settings option for the live comparison on the watch.
