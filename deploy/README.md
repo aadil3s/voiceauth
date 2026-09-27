@@ -32,6 +32,11 @@ exporter will not run without it.
 | `inspect_features.py` | Reads the real feature settings off the live encoder |
 | `export_encoder.py` | Tries the PRD option A export and reports what happened |
 | `FEATURES.md` | The feature specification, written from the above |
+| `export_models.py` | Exports the shipping encoder and the PPO policies, proves parity (steps 2, 3) |
+| `quantize.py` | Builds the fp16 and int8 encoders and records their sizes (steps 4, 5) |
+| `evaluate_precision.py` | Re-runs the LibriSpeech evaluation for each precision (step 6) |
+| `make_reference.py` | Writes the 10-clip reference set for the Android parity test (step 7) |
+| `test_deploy.py` | Checks every shippable model against the research code |
 | `reference/` | JSON records of every measurement, for the write-up |
 | `models/` | Exported ONNX files. Gitignored, regenerate with the scripts |
 
@@ -40,6 +45,11 @@ Run order:
 ```
 python -m deploy.inspect_features     about 30 s
 python -m deploy.export_encoder       about 4 min
+python -m deploy.export_models        about 5 min
+python -m deploy.quantize             about 1 min
+python -m deploy.test_deploy          about 2 min
+python -m deploy.evaluate_precision   about 25 min (embeddings cached after)
+python -m deploy.make_reference       about 1 min
 ```
 
 ## Two concepts, briefly
@@ -141,3 +151,109 @@ the STFT with an equivalent fixed matrix multiply (a precomputed 201x400 real
 and imaginary DFT basis, which for a fixed 16,000-sample input is exact), and
 keep everything else inside the graph. That keeps option A's parity guarantee.
 Option B stays in reserve behind that.
+
+## Phase 1 steps 2 to 5: the shipping models
+
+`export_models.py` re-exports the encoder in the form the app needs: a batch
+of one (torch.export pins ECAPA's batch axis, so it cannot be left dynamic,
+and the app never batches), a dynamic length from 0.5 to 12 seconds (one file
+for 1-second verification chunks and 5-second enrolment clips), and the
+weights folded into the single `.onnx` file. The PPO policy ships as its
+actor network alone: four floats in, three logits out, argmax to act. Seed 11
+ships because it is the median seed on held-out balanced accuracy.
+
+Parity on 20 held-out clips, each as five 1-second chunks and one 5-second
+clip: worst cosine 0.9999991 against the research `FrozenSpeakerEncoder`. The
+ONNX policies choose the same action as Stable-Baselines3 on 100,000
+observations, for every seed.
+
+| Encoder | Size | Cosine to fp32, 100 held-out chunks |
+|---|---|---|
+| fp32 | 84.05 MB | 1 |
+| fp16 | 46.51 MB | mean 0.999997, worst 0.999935 |
+| int8 (dynamic) | 21.87 MB | mean 0.992, worst 0.971 |
+
+### fp16 needed three fixes, all found by measuring
+
+The first fp16 model loaded and ran without complaint and returned embeddings
+with cosine 0.964 to fp32 on average and 0.851 at worst. Nothing crashed. The
+causes, each in `quantize.py` with its explanation:
+
+1. **ECAPA's first layer cannot run in fp16.** `blocks.0` is the one layer
+   that still sees raw dB-scale features. Its convolution outputs reach about
+   1,800, where fp16 counts in steps of 1, and its BatchNorm then divides by
+   standard deviations as small as 4, which magnifies the rounding. Bisecting
+   the network one region at a time showed this single layer caused all of the
+   loss. It now stays fp32, which costs under 1 MB.
+2. **The converter rounds constants that belong to fp32 nodes.**
+   onnxconverter-common turns every stored weight to fp16 even when every node
+   using it is marked fp32, so the 1e-10 log floor and the 1e-12 epsilon
+   became 0.
+3. **The converter round-trips values between fp32 nodes through fp16.** It
+   wraps each fp32 node in casts as if its neighbours were fp16, so 40 values
+   inside the fp32 regions, the fixed constants included, were still squeezed
+   through fp16 and back. The visible symptom: **a 1-second chunk of digital
+   silence (all zeros, as from a muted microphone) gave a NaN embedding.**
+   LibriSpeech never contains exact silence, so the evaluation alone would
+   never have shown it. The round trips are now removed after conversion.
+
+Along the way, putting `"Cast"` in the converter's `op_block_list` makes it
+loop forever: it inserts new Cast nodes while walking the graph, and each one
+matches the block list. Cast nodes are blocked by name instead.
+
+`test_deploy.py` now guards all of this, including the silent-chunk case for
+every precision.
+
+## Phase 1 step 6: LibriSpeech results per precision
+
+Each encoder rebuilt the Phase 5 score tables (300 template clips, 8,000
+one-second chunks) through ONNX Runtime, one input at a time as on the
+device, and the exported ONNX policies were then scored by the unchanged
+Phase 7 harness on the 3,200-episode held-out pool. The PyTorch row is the
+original research tables; fp32 ONNX reproducing it checks the harness itself.
+
+| Precision | Size | EER, 1 chunk | EER, 5 chunks | Balanced acc. (seed 11) | FAR | FRR | Mean audio |
+|---|---|---|---|---|---|---|---|
+| PyTorch | - | 4.17% | 1.02% | 98.98% | 2.03% | 0.00% | 1.188 s |
+| fp32 | 84.05 MB | 4.17% | 1.01% | 98.98% | 2.03% | 0.00% | 1.188 s |
+| fp16 | 46.51 MB | 4.17% | 1.01% | 98.98% | 2.03% | 0.00% | 1.188 s |
+| int8 | 21.87 MB | 4.17% | 1.13% | 98.83% | 2.33% | 0.00% | 1.192 s |
+
+EER is pooled over all 30 speakers. Across the three seeds, balanced accuracy
+is 98.90 +- 0.25 (fp32), 98.89 +- 0.26 (fp16) and 98.77 +- 0.21 (int8).
+Full table: `results/tables/deploy_precision_eval.csv`.
+
+Decision by decision on the held-out pool, against fp32:
+
+- **fp16** makes the same decision after the same number of chunks on all
+  3,200 episodes.
+- **int8** changes the decision on 15 episodes (0.47%): 12 impostors newly
+  accepted, 3 newly rejected, so false accepts rise from 61 to 70. It changes
+  the decision or the number of chunks on 3.7% of episodes.
+
+## Phase 1 step 7: Android parity reference
+
+`reference/android_parity/` holds 10 held-out clips as 16-bit WAVs (gitignored,
+regenerate with `make_reference.py`), their log-mel features, and a
+`manifest.json` with, per precision, every chunk embedding, the 5-second
+embedding, the chunk scores and each policy step's observation, logits and
+action. The clips cover each branch the Java loop must get right: accepted or
+rejected on chunk 1, decided after 2 or 4 chunks, and a false accept. The
+policy makes no false rejects on the held-out pool, so none is included.
+Clips decided by a near-tie in the logits (margin under 0.1) are excluded, so
+tiny device-to-desktop differences cannot make the test flaky.
+
+## Phase 1 step 8: what ships
+
+**fp16 encoder (46.51 MB) plus policy seed 11 (0.02 MB), 46.53 MB in total**,
+under the 60 MB budget. Recorded in `reference/shipping.json`.
+
+fp16 is the smallest version with no measurable change in behaviour: it makes
+the same decision after the same number of chunks as fp32 on every held-out
+episode. int8 is half the size again and also meets the PRD's suggested rule
+(EER no more than 0.5 points worse than fp32; it is 0.12 worse), but it lets
+in 9 more impostors out of 3,000, raising FAR from 2.03% to 2.33%. For an
+authentication system that is the error that matters most, and 46.5 MB
+already fits. int8 stays the fallback if the watch proves memory- or
+latency-bound in Phase 6. The 0.5-point threshold is still to be confirmed
+with Farhad.

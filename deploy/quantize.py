@@ -47,8 +47,12 @@ converter inserts Cast nodes at the boundaries. The converter still turns
 every weight tensor (ONNX "initializer") to fp16 even when all the nodes using
 it are blocked, which silently rounds the log floor 1e-10 and the L2 epsilon
 1e-12 to 0. So initializers used only by kept nodes are first moved into
-blocked Constant nodes, which the converter leaves alone; see
-`pin_fp32_initializers`. In int8 only Conv weights are
+blocked Constant nodes (`pin_fp32_initializers`). That is not enough on its
+own: the converter also wraps every blocked node in a Cast to fp16 after it
+and back to fp32 before the next, so values passing between two kept nodes,
+the pinned constants included, still went through fp16. A 1-second chunk of
+digital silence then gave a NaN embedding. `remove_round_trip_casts` deletes
+those pairs after conversion, so the kept regions really are fp32. In int8 only Conv weights are
 quantised in the first place, and the one Conv-free matrix multiply (the mel
 filterbank) is excluded by name.
 """
@@ -150,6 +154,58 @@ def pin_fp32_initializers(model, block: list[str]) -> list[str]:
     return pinned
 
 
+def remove_round_trip_casts(model) -> int:
+    """Delete every fp32 -> fp16 -> fp32 Cast pair; return how many.
+
+    The converter wraps each blocked node in Casts, back to fp16 after it and
+    to fp32 before it, as if its neighbours were always fp16. Where two kept
+    nodes are adjacent, the value between them is therefore still squeezed
+    through fp16 and back. That undoes the point of keeping them fp32: the
+    1e-10 log floor round-trips to exactly 0, and a chunk of digital silence
+    (all zeros, e.g. a muted microphone) then gives log(0) and a NaN embedding.
+    Here the fp32 consumers are rewired to the original fp32 value and both
+    Casts are dropped.
+    """
+    import onnx
+
+    f16, f32 = onnx.TensorProto.FLOAT16, onnx.TensorProto.FLOAT
+    graph_outputs = {o.name for o in model.graph.output}
+
+    def cast_to(node) -> int | None:
+        if node.op_type != "Cast":
+            return None
+        return next(a.i for a in node.attribute if a.name == "to")
+
+    users: dict[str, list] = {}
+    for node in model.graph.node:
+        for name in node.input:
+            users.setdefault(name, []).append(node)
+
+    dead, rename = [], {}
+    for node in model.graph.node:
+        if cast_to(node) != f16:
+            continue
+        back = users.get(node.output[0], [])
+        if (not back or any(cast_to(u) != f32 for u in back)
+                or any(u.output[0] in graph_outputs for u in back)
+                or node.output[0] in graph_outputs):
+            continue
+        for u in back:
+            rename[u.output[0]] = node.input[0]
+            dead.append(u)
+        dead.append(node)
+
+    for node in model.graph.node:
+        for i, name in enumerate(node.input):
+            if name in rename:
+                node.input[i] = rename[name]
+    dead_ids = {id(n) for n in dead}
+    keep = [n for n in model.graph.node if id(n) not in dead_ids]
+    del model.graph.node[:]
+    model.graph.node.extend(keep)
+    return len(dead) - len(rename)
+
+
 def make_fp16() -> dict:
     import onnx
     from onnxconverter_common import float16
@@ -174,10 +230,12 @@ def make_fp16() -> dict:
         # name is belt and braces.
         op_block_list=list(float16.DEFAULT_OP_BLOCK_LIST) + ["STFT", "Range"],
     )
+    round_trips = remove_round_trip_casts(fp16)
     onnx.save_model(fp16, str(FP16))
     onnx.checker.check_model(str(FP16))
     return {"nodes_kept_fp32": len(block) - len(pinned), "nodes_total": n_nodes,
-            "initializers_pinned_fp32": len(pinned)}
+            "initializers_pinned_fp32": len(pinned),
+            "fp16_round_trips_removed": round_trips}
 
 
 def make_int8() -> dict:

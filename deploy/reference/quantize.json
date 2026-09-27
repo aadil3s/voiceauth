@@ -1,13 +1,14 @@
 {
   "sizes_mb": {
     "fp32": 84.05,
-    "fp16": 46.52,
+    "fp16": 46.51,
     "int8": 21.87
   },
   "fp16": {
     "nodes_kept_fp32": 84,
     "nodes_total": 264,
-    "initializers_pinned_fp32": 32
+    "initializers_pinned_fp32": 32,
+    "fp16_round_trips_removed": 40
   },
   "int8": {
     "conv_quantised": 38,
