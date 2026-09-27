@@ -36,6 +36,7 @@ exporter will not run without it.
 | `quantize.py` | Builds the fp16 and int8 encoders and records their sizes (steps 4, 5) |
 | `evaluate_precision.py` | Re-runs the LibriSpeech evaluation for each precision (step 6) |
 | `make_reference.py` | Writes the 10-clip reference set for the Android parity test (step 7) |
+| `export_baselines.py` | Phase 4: the hand-tuned rule's constants and the observation contract for the app |
 | `test_deploy.py` | Checks every shippable model against the research code |
 | `reference/` | JSON records of every measurement, for the write-up |
 | `models/` | Exported ONNX files. Gitignored, regenerate with the scripts |
@@ -50,6 +51,7 @@ python -m deploy.quantize             about 1 min
 python -m deploy.test_deploy          about 2 min
 python -m deploy.evaluate_precision   about 25 min (embeddings cached after)
 python -m deploy.make_reference       about 1 min
+python -m deploy.export_baselines     about 1 min
 ```
 
 ## Two concepts, briefly
@@ -257,3 +259,26 @@ authentication system that is the error that matters most, and 46.5 MB
 already fits. int8 stays the fallback if the watch proves memory- or
 latency-bound in Phase 6. The 0.5-point threshold is still to be confirmed
 with Farhad.
+
+## Android Phase 4: the hand-tuned rule and the observation contract
+
+`export_baselines.py` writes `reference/baselines.json`, which the Android
+build copies into the app and its tests.
+
+- **The hand-tuned rule.** The thesis compares PPO with a hysteresis rule of
+  three constants (accept once the running mean reaches `hi`, reject once it
+  falls to `lo`, else listen on; at chunk 5 decide on `final`). Phase 7 tuned
+  them on the training speakers inside `src.policies.build_baselines` on
+  every run and never saved them. This re-tunes them with the same code on
+  the same tables: lo 0.168320, hi 0.344698, final 0.248169. On the held-out
+  pool that reproduces the published row of `demo_policy_comparison.csv`
+  exactly (balanced accuracy 98.67%, FAR 2.67%, FRR 0%, 1.4966 chunks), and
+  the script fails if it ever stops doing so. The app runs this rule next to
+  the policy on the same audio, for comparison.
+- **The rule on the 10 parity clips**, so Android can be checked against it.
+  On clips 08 and 09 (impostors) it listens all five chunks and accepts;
+  PPO rejects both after four.
+- **The observation contract.** 200 random score sequences stepped through
+  `src.p6_env.VerificationEnv` itself, with all 617 observations it produced.
+  The app's unit test must reproduce every one to 1e-6, which guards the PRD's
+  "common silent failure" of a policy input built differently from training.
