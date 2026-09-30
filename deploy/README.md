@@ -40,6 +40,7 @@ exporter will not run without it.
 | `noise.py` | Phase 5: noise mixing at a set SNR, and the app's filter (reference for its Java port) |
 | `noise_eval.py` | Phase 5: EER and policy results per noise option and SNR, with DEMAND noise |
 | `pull_personal.py` | Copies the app's personal result CSVs off the device into `results/personal/` (gitignored) |
+| `pull_benchmark.py` | Copies the app's Benchmark results off the device into `results/benchmarks/` and summarises them |
 | `enrolment_experiment.py` | Analyses the own-voice enrolment experiment (3/5/10 samples, one session vs several) and the live verifications |
 | `test_deploy.py` | Checks every shippable model against the research code |
 | `reference/` | JSON records of every measurement, for the write-up |

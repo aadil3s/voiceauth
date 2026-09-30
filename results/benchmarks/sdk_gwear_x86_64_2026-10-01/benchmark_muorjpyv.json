@@ -1,0 +1,74 @@
+{
+  "benchmark": "muorjpyv",
+  "mode": "QUICK",
+  "device": {
+    "manufacturer": "unknown",
+    "model": "sdk_gwear_x86_64",
+    "android": "14",
+    "api": 34,
+    "abi": "x86_64",
+    "cores": 2,
+    "ram_mb": 1960
+  },
+  "state_before": {
+    "battery_pct": 100,
+    "charging": true,
+    "battery_temp_c": 25,
+    "charge_uah": 10000,
+    "thermal_status": 0,
+    "time_ms": 1790812538184
+  },
+  "models": "encoder_fp16.onnx + policy_seed11.onnx",
+  "model_load_ms": {
+    "n": 3,
+    "median": 828.176764,
+    "p90": 1046.750696,
+    "max": 1046.750696
+  },
+  "speech_check_ms": {
+    "n": 100,
+    "median": 0.04519,
+    "p90": 0.08297,
+    "max": 1.960927
+  },
+  "noise_filter_ms": {
+    "n": 100,
+    "median": 4.536559,
+    "p90": 10.476166,
+    "max": 13.4185
+  },
+  "embed_1s_ms": {
+    "n": 100,
+    "median": 112.236789,
+    "p90": 150.872983,
+    "max": 291.397393
+  },
+  "policy_ms": {
+    "n": 100,
+    "median": 0.146327,
+    "p90": 0.356724,
+    "max": 1.489154
+  },
+  "pipeline_1s_ms": {
+    "n": 100,
+    "median": 112.398804,
+    "p90": 151.24729100000002,
+    "max": 291.594281
+  },
+  "embed_5s_ms": {
+    "n": 10,
+    "median": 586.657531,
+    "p90": 663.838967,
+    "max": 663.838967
+  },
+  "rss_mb": 380.54296875,
+  "peak_rss_mb": 585.14453125,
+  "state_after": {
+    "battery_pct": 100,
+    "charging": true,
+    "battery_temp_c": 25,
+    "charge_uah": 10000,
+    "thermal_status": 0,
+    "time_ms": 1790812561428
+  }
+}
