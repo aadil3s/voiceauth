@@ -39,6 +39,8 @@ exporter will not run without it.
 | `export_baselines.py` | Phase 4: the hand-tuned rule's constants and the observation contract for the app |
 | `noise.py` | Phase 5: noise mixing at a set SNR, and the app's filter (reference for its Java port) |
 | `noise_eval.py` | Phase 5: EER and policy results per noise option and SNR, with DEMAND noise |
+| `pull_personal.py` | Copies the app's personal result CSVs off the device into `results/personal/` (gitignored) |
+| `enrolment_experiment.py` | Analyses the own-voice enrolment experiment (3/5/10 samples, one session vs several) and the live verifications |
 | `test_deploy.py` | Checks every shippable model against the research code |
 | `reference/` | JSON records of every measurement, for the write-up |
 | `models/` | Exported ONNX files. Gitignored, regenerate with the scripts |
@@ -344,3 +346,25 @@ only be tried, and its accuracy only judged live, on the Galaxy Watch 4.
 
 **Recommendation.** Leave noise handling off by default. The app keeps the
 filter as a Settings option for the live comparison on the watch.
+
+## The own-voice enrolment experiment
+
+The app's Trial screen scores each five-second recording, labelled genuine
+or impostor, against templates built from the first 3, 5 and 10 enrolment
+samples, from one session and from several, and logs the scores and the
+policy's decision. To analyse:
+
+```
+python -m deploy.pull_personal            copies the CSVs off the phone or watch
+python -m deploy.enrolment_experiment     analyses the latest pull
+```
+
+Both work in `results/personal/`, which is gitignored: these are the
+developer's own voice results and never mix with the LibriSpeech numbers.
+The analysis reports, per template, genuine and impostor mean scores, their
+gap and d', EER (only once there are impostor trials; coarse with tens of
+trials), and the policy's accept rates, then answers the PRD's question
+directly: when samples are added, do impostor scores rise as much as genuine
+ones (the template learning the microphone)? It was checked on synthetic
+CSVs with a known answer, including the genuine-only case. Impostor trials
+record other people's voices and wait for the ethics question to be settled.
