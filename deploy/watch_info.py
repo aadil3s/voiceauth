@@ -184,7 +184,9 @@ def collect(serial: str) -> dict:
 
     return {
         "recorded": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
-        "adb_serial": serial,
+        # The ADB serial is deliberately not recorded: over Wi-Fi it contains
+        # the watch's hardware serial number, and this file is committed.
+        "connection": "emulator" if serial.startswith("emulator-") else "adb over Wi-Fi",
         "is_emulator": props["is_emulator"] == "1" or serial.startswith("emulator-"),
         "device": {
             "manufacturer": props["manufacturer"],

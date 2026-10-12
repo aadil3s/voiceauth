@@ -1,0 +1,209 @@
+{
+  "recorded": "2026-10-12T22:36:40+11:00",
+  "device": {
+    "model": "SM-L325F",
+    "android": "16",
+    "api_level": 36,
+    "abi": "armeabi-v7a",
+    "abilist": [
+      "armeabi-v7a",
+      "armeabi"
+    ]
+  },
+  "models": "encoder_fp16.onnx + policy_seed11.onnx",
+  "instrumented_tests": {
+    "passed": 14,
+    "total": 14,
+    "tests": [
+      {
+        "class": "NoiseOnDeviceTest",
+        "test": "filterLatency",
+        "result": "pass"
+      },
+      {
+        "class": "NoiseOnDeviceTest",
+        "test": "reportNoiseSuppressorAvailability",
+        "result": "pass"
+      },
+      {
+        "class": "ParityTest",
+        "test": "matchesPythonReference",
+        "result": "pass"
+      },
+      {
+        "class": "ParityTest",
+        "test": "encoderRunsOnDevice",
+        "result": "pass"
+      },
+      {
+        "class": "BenchmarkTest",
+        "test": "tinyRunWritesAReport",
+        "result": "pass"
+      },
+      {
+        "class": "BenchmarkTest",
+        "test": "testSignalCountsAsSpeech",
+        "result": "pass"
+      },
+      {
+        "class": "VerifierTest",
+        "test": "bothDecidersMatchPythonOnAllReferenceClips",
+        "result": "pass"
+      },
+      {
+        "class": "VerifierTest",
+        "test": "speechStillDecidesAsInPython",
+        "result": "pass"
+      },
+      {
+        "class": "VerifierTest",
+        "test": "silenceIsRejectedEvenAgainstASilenceTemplate",
+        "result": "pass"
+      },
+      {
+        "class": "VoiceStoreTest",
+        "test": "fileHoldsNoPlaintext",
+        "result": "pass"
+      },
+      {
+        "class": "VoiceStoreTest",
+        "test": "refusesMoreThanTen",
+        "result": "pass"
+      },
+      {
+        "class": "VoiceStoreTest",
+        "test": "deleteAllRemovesDataAndKey",
+        "result": "pass"
+      },
+      {
+        "class": "VoiceStoreTest",
+        "test": "samplesRoundTripThroughEncryption",
+        "result": "pass"
+      },
+      {
+        "class": "ObservationContractOnDeviceTest",
+        "test": "observationsMatchTheTrainingEnvironmentOnThisDevice",
+        "result": "pass"
+      }
+    ]
+  },
+  "reference_clips": {
+    "n": 10,
+    "all_decisions_match": true,
+    "worst_embedding_cosine": 1.0,
+    "cosine_note": "as logged by ParityTest, to six decimal places; bar is 0.99",
+    "clips": [
+      {
+        "clip": "clip_00",
+        "case": "genuine accepted on chunk 1",
+        "watch_decision": "accept",
+        "watch_chunks": 1,
+        "python_decision": "accept",
+        "python_chunks": 1,
+        "cosine_5s": 1.0,
+        "match": true
+      },
+      {
+        "clip": "clip_01",
+        "case": "genuine accepted on chunk 1",
+        "watch_decision": "accept",
+        "watch_chunks": 1,
+        "python_decision": "accept",
+        "python_chunks": 1,
+        "cosine_5s": 1.0,
+        "match": true
+      },
+      {
+        "clip": "clip_02",
+        "case": "genuine accepted on chunk 1",
+        "watch_decision": "accept",
+        "watch_chunks": 1,
+        "python_decision": "accept",
+        "python_chunks": 1,
+        "cosine_5s": 1.0,
+        "match": true
+      },
+      {
+        "clip": "clip_03",
+        "case": "genuine accepted after several chunks",
+        "watch_decision": "accept",
+        "watch_chunks": 2,
+        "python_decision": "accept",
+        "python_chunks": 2,
+        "cosine_5s": 1.0,
+        "match": true
+      },
+      {
+        "clip": "clip_04",
+        "case": "genuine accepted after several chunks",
+        "watch_decision": "accept",
+        "watch_chunks": 2,
+        "python_decision": "accept",
+        "python_chunks": 2,
+        "cosine_5s": 1.0,
+        "match": true
+      },
+      {
+        "clip": "clip_05",
+        "case": "impostor falsely accepted",
+        "watch_decision": "accept",
+        "watch_chunks": 2,
+        "python_decision": "accept",
+        "python_chunks": 2,
+        "cosine_5s": 1.0,
+        "match": true
+      },
+      {
+        "clip": "clip_06",
+        "case": "impostor rejected on chunk 1",
+        "watch_decision": "reject",
+        "watch_chunks": 1,
+        "python_decision": "reject",
+        "python_chunks": 1,
+        "cosine_5s": 1.0,
+        "match": true
+      },
+      {
+        "clip": "clip_07",
+        "case": "impostor rejected on chunk 1",
+        "watch_decision": "reject",
+        "watch_chunks": 1,
+        "python_decision": "reject",
+        "python_chunks": 1,
+        "cosine_5s": 1.0,
+        "match": true
+      },
+      {
+        "clip": "clip_08",
+        "case": "impostor rejected after several chunks",
+        "watch_decision": "reject",
+        "watch_chunks": 4,
+        "python_decision": "reject",
+        "python_chunks": 4,
+        "cosine_5s": 1.0,
+        "match": true
+      },
+      {
+        "clip": "clip_09",
+        "case": "impostor rejected after several chunks",
+        "watch_decision": "reject",
+        "watch_chunks": 4,
+        "python_decision": "reject",
+        "python_chunks": 4,
+        "cosine_5s": 1.0,
+        "match": true
+      }
+    ]
+  },
+  "observation_contract": {
+    "observations": 617,
+    "worst_abs_difference": 5.9604645e-08,
+    "tolerance": 1e-06,
+    "passed": true
+  },
+  "noise_suppressor_available": true,
+  "sources": [
+    "instrument_raw.txt",
+    "parity_log.txt"
+  ]
+}

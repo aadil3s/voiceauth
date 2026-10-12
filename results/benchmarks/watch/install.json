@@ -1,0 +1,25 @@
+{
+  "recorded": "2026-10-12T22:36:40+11:00",
+  "model": "SM-L325F",
+  "apk": "wear-armeabi-v7a-debug.apk",
+  "abi": "armeabi-v7a",
+  "chosen_because": "first entry of the device's list that an APK exists for (armeabi-v7a)",
+  "apk_bytes": 77758321,
+  "apk_mb_decimal": 77.76,
+  "installed_base_apk_bytes": 77758321,
+  "native_libs_extracted": false,
+  "installed_note": "base.apk on the watch is byte-identical in size to the built APK; extractNativeLibs=false, so the native library is not copied out. Compiled-code (dexopt) files and app data are not included in this figure.",
+  "inside_the_apk_bytes": {
+    "encoder_fp16.onnx": 46511212,
+    "policy_seed11.onnx": 19535,
+    "libonnxruntime.so (armeabi-v7a)": 23311344
+  },
+  "install_method": "adb push to /data/local/tmp, then pm install -r",
+  "install_method_note": "plain 'adb install' (streamed) failed twice on this watch with an empty error and the connection going offline after 39 s; cause not identified. Pushing the same file and installing it from the watch's storage succeeded first time.",
+  "version": "0.6-wear (versionCode 6), targetSdk 34, minSdk 30",
+  "first_launch": {
+    "am_start_total_ms": 1799,
+    "model_load_ms_logged": 3037,
+    "note": "one launch, not a benchmark"
+  }
+}

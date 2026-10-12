@@ -369,3 +369,32 @@ directly: when samples are added, do impostor scores rise as much as genuine
 ones (the template learning the microphone)? It was checked on synthetic
 CSVs with a known answer, including the genuine-only case. Impostor trials
 record other people's voices and wait for the ethics question to be settled.
+
+## Deploy Phase 6, steps 1 to 3: the real watch (12 October 2026)
+
+`watch_info.py` checks the ADB connection and records what the device is in
+`results/benchmarks/watch/device_info.json`. The watch supplied reports itself
+as **SM-L325F**, not as a Galaxy Watch 4 (product name to be confirmed):
+Android 16 (API 36, Wear OS 6), chip `s5e5535` with 5 cores and a top speed of
+1,600 MHz, 1,751 MB of memory, and an ABI list of `armeabi-v7a, armeabi`. It
+runs 32-bit apps only, so the 32-bit APK was chosen from that list rather than
+from the chip being 64-bit.
+
+| Step | Result | Record |
+|---|---|---|
+| Device facts | recorded from the device itself | `device_info.json` |
+| APK for the right ABI | `armeabi-v7a`, 77,758,321 bytes; the same on the watch (native library not extracted) | `install.json` |
+| Instrumented tests on the watch | 14 of 14 pass | `parity.json`, `instrument_raw.txt` |
+| 10 reference clips vs Python | 10 of 10 same decision after the same number of chunks; worst embedding cosine 1.000000 | `parity.json`, `parity_log.txt` |
+| 617 policy observations vs `src/p6_env.py` | all within 1e-6; worst difference 6.0e-8 | `parity.json` |
+
+Until now parity had only been shown on the x86 emulator. It now holds on
+32-bit ARM hardware, with ONNX Runtime's `armeabi-v7a` build running the same
+fp16 graph, native STFT included.
+
+Plain `adb install` failed twice on this watch (empty error, connection offline
+after 39 s; cause not identified). Copying the APK with `adb push` and running
+`pm install` on the watch worked. See `voiceauth-android/WATCH_SETUP.md`.
+
+Not measured yet: load time, latency, memory and battery on the watch
+(Phase 6 steps 4 and 5).

@@ -1,0 +1,16 @@
+22:35:02.385 I VoiceAuthNoise: app filter: 1 s chunk median 6.8 ms (p90 12.3), 5 s sample median 40.4 ms (p90 43.3)
+22:35:02.439 I VoiceAuthNoise: NoiseSuppressor.isAvailable() = true on SM-L325F (API 36)
+22:35:03.892 I VoiceAuthParity: loaded encoder_fp16.onnx (fp16) in 983 ms, policy seed 11
+22:35:06.407 I VoiceAuthParity: clip_00 genuine accepted on chunk 1              accept after 1 (Python accept after 1)  5 s cos 1.000000
+22:35:10.183 I VoiceAuthParity: clip_01 genuine accepted on chunk 1              accept after 1 (Python accept after 1)  5 s cos 1.000000
+22:35:12.565 I VoiceAuthParity: clip_02 genuine accepted on chunk 1              accept after 1 (Python accept after 1)  5 s cos 1.000000
+22:35:15.367 I VoiceAuthParity: clip_03 genuine accepted after several chunks    accept after 2 (Python accept after 2)  5 s cos 1.000000
+22:35:18.173 I VoiceAuthParity: clip_04 genuine accepted after several chunks    accept after 2 (Python accept after 2)  5 s cos 1.000000
+22:35:20.978 I VoiceAuthParity: clip_05 impostor falsely accepted                accept after 2 (Python accept after 2)  5 s cos 1.000000
+22:35:23.333 I VoiceAuthParity: clip_06 impostor rejected on chunk 1             reject after 1 (Python reject after 1)  5 s cos 1.000000
+22:35:26.816 I VoiceAuthParity: clip_07 impostor rejected on chunk 1             reject after 1 (Python reject after 1)  5 s cos 1.000000
+22:35:30.485 I VoiceAuthParity: clip_08 impostor rejected after several chunks   reject after 4 (Python reject after 4)  5 s cos 1.000000
+22:35:34.140 I VoiceAuthParity: clip_09 impostor rejected after several chunks   reject after 4 (Python reject after 4)  5 s cos 1.000000
+22:35:34.140 I VoiceAuthParity: worst embedding cosine 1.000000, mean 1 s embed 435.3 ms over 19 chunks
+22:35:35.375 I VoiceAuthPerf: model_load 698 ms  (RSS 350 MB, peak 373 MB)  encoder_fp16.onnx + policy_seed11.onnx
+22:36:03.231 I VoiceAuthContract: observation contract: 617 observations, worst abs difference 5.9604645E-8 (tolerance 1.0E-6) on SM-L325F, ABI armeabi-v7a

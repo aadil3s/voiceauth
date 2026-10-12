@@ -1,0 +1,65 @@
+{
+  "recorded": "2026-10-12T22:26:33+11:00",
+  "connection": "adb over Wi-Fi",
+  "is_emulator": false,
+  "device": {
+    "manufacturer": "samsung",
+    "model": "SM-L325F",
+    "device_code": "fresh8us",
+    "build_id": "BP2A.250325.020.L325FXXS3AZF4",
+    "characteristics": "nosdcard,watch"
+  },
+  "os": {
+    "android_release": "16",
+    "api_level": 36,
+    "wear_os": "Wear OS 6 (Android 16)",
+    "wear_os_source": "labelled from the API level the device reports",
+    "one_ui_version_code": "80000",
+    "wear_os_app_version": "1.39.23.947581512"
+  },
+  "cpu": {
+    "abilist": [
+      "armeabi-v7a",
+      "armeabi"
+    ],
+    "abilist32": [
+      "armeabi-v7a",
+      "armeabi"
+    ],
+    "abilist64": [],
+    "primary_abi": "armeabi-v7a",
+    "runs_64bit_apps": false,
+    "soc_model": "s5e5535",
+    "hardware": "s5e5535",
+    "cores": 5,
+    "max_freq_mhz_per_core": [
+      1500,
+      1500,
+      1500,
+      1500,
+      1600
+    ],
+    "max_freq_mhz": 1600,
+    "max_freq_note": null
+  },
+  "memory": {
+    "total_mb": 1751.3,
+    "available_mb": 688.6
+  },
+  "storage": {
+    "data_total_mb": 21782,
+    "data_free_mb": 19273
+  },
+  "battery": {
+    "level_pct": 39,
+    "temperature_c": 36.6,
+    "voltage_mv": 3845,
+    "charge_counter_uah": 113884,
+    "on_charger": false,
+    "powered_by": []
+  },
+  "apk_choice": {
+    "abi": "armeabi-v7a",
+    "why": "first entry of the device's list that an APK exists for (armeabi-v7a)"
+  }
+}
