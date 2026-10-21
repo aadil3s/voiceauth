@@ -1,0 +1,6 @@
+Phase 4 trial set (all 30 enrolled speakers x 1,000 impostor utterances), with the Phase 9 metrics added. A different, larger trial set from the held-out pool above.
+
+| system | n_target | n_impostor | eer_pct | phase4_published_eer_pct | eer_matches_phase4 | eer_ci_low_pct | eer_ci_high_pct | min_dcf_p0.01 | min_dcf_p0.01_ci_low | min_dcf_p0.01_ci_high | min_dcf_p0.05 | min_dcf_p0.05_ci_low | min_dcf_p0.05_ci_high | frr_at_far1pct_pct | frr_at_far1pct_fr_errors | frr_at_far1pct_fa_errors | frr_at_far1pct_note | frr_at_far0.1pct_pct | frr_at_far0.1pct_fr_errors | frr_at_far0.1pct_fa_errors | frr_at_far0.1pct_note | ci |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| single embedding, 5 s (Phase 4, all 30 speakers) | 600 | 30000 | 0.5 | 0.5 | True | 0.03333 | 0.7567 | 0.01667 | 0.001667 | 0.03667 | 0.01563 | 0.001667 | 0.03565 | 0.1667 | 1 | 300 | FRR rests on 1 false rejects (< 30) | 1.333 | 8 | 30 | FRR rests on 8 false rejects (< 30) | 95% bootstrap, 1000 resamples of 30 speakers |
+| single embedding, 1 s (Phase 4, all 30 speakers) | 600 | 30000 | 4.167 | 4.167 | True | 2.903 | 5.898 | 0.3027 | 0.2379 | 0.3558 | 0.2177 | 0.1679 | 0.2594 | 9 | 54 | 300 | reliable | 22.67 | 136 | 30 | reliable | 95% bootstrap, 1000 resamples of 30 speakers |

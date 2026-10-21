@@ -1,0 +1,35 @@
+system,metric,published,recomputed,abs_difference,tolerance,match,source
+PPO seed 11,balanced accuracy (%),98.98333333333332,98.98333333333333,1.4210854715202004e-14,0.005,True,p7_ppo_eval.csv
+PPO seed 11,FAR (%),2.033333333333333,2.033333333333333,0.0,0.005,True,p7_ppo_eval.csv
+PPO seed 11,FRR (%),0.0,0.0,0.0,0.005,True,p7_ppo_eval.csv
+PPO seed 11,mean audio (chunks),1.1884375,1.1884375,0.0,0.0005,True,p7_ppo_eval.csv
+PPO seed 22,balanced accuracy (%),98.61666666666666,98.61666666666666,0.0,0.005,True,p7_ppo_eval.csv
+PPO seed 22,FAR (%),2.7666666666666666,2.7666666666666666,0.0,0.005,True,p7_ppo_eval.csv
+PPO seed 22,FRR (%),0.0,0.0,0.0,0.005,True,p7_ppo_eval.csv
+PPO seed 22,mean audio (chunks),1.130625,1.130625,0.0,0.0005,True,p7_ppo_eval.csv
+PPO seed 33,balanced accuracy (%),99.1,99.1,0.0,0.005,True,p7_ppo_eval.csv
+PPO seed 33,FAR (%),1.7999999999999998,1.7999999999999998,0.0,0.005,True,p7_ppo_eval.csv
+PPO seed 33,FRR (%),0.0,0.0,0.0,0.005,True,p7_ppo_eval.csv
+PPO seed 33,mean audio (chunks),1.1640625,1.1640625,0.0,0.0005,True,p7_ppo_eval.csv
+"hysteresis (hand-tuned, 3 constants)",balanced accuracy (%),98.66666666666669,98.66666666666667,1.4210854715202004e-14,0.005,True,demo_policy_comparison.csv
+"hysteresis (hand-tuned, 3 constants)",FAR (%),2.666666666666667,2.666666666666667,0.0,0.005,True,demo_policy_comparison.csv
+"hysteresis (hand-tuned, 3 constants)",FRR (%),0.0,0.0,0.0,0.005,True,demo_policy_comparison.csv
+"hysteresis (hand-tuned, 3 constants)",mean audio (chunks),1.4965625,1.4965625,0.0,0.0005,True,demo_policy_comparison.csv
+"fixed threshold, k=1",balanced accuracy (%),94.55,94.55,0.0,0.005,True,demo_policy_comparison.csv
+"fixed threshold, k=1",FAR (%),10.4,10.4,0.0,0.005,True,demo_policy_comparison.csv
+"fixed threshold, k=1",FRR (%),0.5,0.5,0.0,0.005,True,demo_policy_comparison.csv
+"fixed threshold, k=1",mean audio (chunks),1.0,1.0,0.0,0.0005,True,demo_policy_comparison.csv
+"fixed threshold, k=2",balanced accuracy (%),97.63333333333333,97.63333333333333,0.0,0.005,True,demo_policy_comparison.csv
+"fixed threshold, k=2",FAR (%),4.733333333333333,4.733333333333333,0.0,0.005,True,demo_policy_comparison.csv
+"fixed threshold, k=2",FRR (%),0.0,0.0,0.0,0.005,True,demo_policy_comparison.csv
+"fixed threshold, k=2",mean audio (chunks),2.0,2.0,0.0,0.0005,True,demo_policy_comparison.csv
+"fixed threshold, k=5",balanced accuracy (%),98.68333333333334,98.68333333333334,0.0,0.005,True,demo_policy_comparison.csv
+"fixed threshold, k=5",FAR (%),2.6333333333333333,2.6333333333333333,0.0,0.005,True,demo_policy_comparison.csv
+"fixed threshold, k=5",FRR (%),0.0,0.0,0.0,0.005,True,demo_policy_comparison.csv
+"fixed threshold, k=5",mean audio (chunks),5.0,5.0,0.0,0.0005,True,demo_policy_comparison.csv
+"per-chunk (hand-tuned, 10 constants)",balanced accuracy (%),98.58333333333331,98.58333333333333,1.4210854715202004e-14,0.005,True,p7c_perk_eval.csv
+"per-chunk (hand-tuned, 10 constants)",FAR (%),2.833333333333333,2.833333333333333,0.0,0.005,True,p7c_perk_eval.csv
+"per-chunk (hand-tuned, 10 constants)",FRR (%),0.0,0.0,0.0,0.005,True,p7c_perk_eval.csv
+"per-chunk (hand-tuned, 10 constants)",mean audio (chunks),1.5528125,1.5528125,0.0,0.0005,True,p7c_perk_eval.csv
+PPO mean of 3 seeds,balanced accuracy (%),98.9,98.9,0.0,0.005,True,p7_ppo_eval.csv
+PPO mean of 3 seeds,mean audio (chunks),1.1610416666666667,1.1610416666666667,0.0,0.0005,True,p7_ppo_eval.csv

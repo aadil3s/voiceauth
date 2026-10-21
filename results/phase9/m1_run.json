@@ -1,0 +1,35 @@
+{
+  "held_out_pool": {
+    "n_target": 200,
+    "n_impostor": 3000,
+    "clusters": 10
+  },
+  "tuning_thresholds": {
+    "threshold_k1": 0.2188558131456375,
+    "train_reward_k1": 0.8316071428571427,
+    "threshold_kmax": 0.24816851317882538,
+    "train_reward_kmax": 0.7188214285714285,
+    "best_k": 2,
+    "threshold_best_k": 0.2463032305240631,
+    "train_reward_best_k": 0.8505000000000003,
+    "hysteresis_lo": 0.16831952333450317,
+    "hysteresis_hi": 0.344698041677475,
+    "train_reward_hysteresis": 0.8848410714285713
+  },
+  "checks": {
+    "consistency_rows": 34,
+    "all_match": true,
+    "max_abs_diff_1s_single_vs_chunk1": 1.5273690223693848e-07
+  },
+  "full_utterance_seconds": {
+    "min": 5.01,
+    "median": 11.5625,
+    "mean": 11.49261,
+    "max": 32.145
+  },
+  "bootstrap": {
+    "n": 1000,
+    "seed": 1346,
+    "cluster": "enrolled speaker"
+  }
+}
