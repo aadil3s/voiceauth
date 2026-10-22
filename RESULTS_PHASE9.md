@@ -144,3 +144,189 @@ here, which only ever sees per-chunk scores.
 | `tables/p9_librispeech_phase4_all_speakers.*` | the Phase 4 30-speaker numbers with the new metrics |
 | `figures/p9_det_librispeech.{png,pdf}` | DET curves, sequential systems in a strip below |
 | `environment.json` | package versions, hardware, cache locations |
+
+---
+
+## M2: SPRT baseline on LibriSpeech (22 October 2026)
+
+```
+python -m src.test_p9_sprt        19 checks
+python -m src.p9_sprt             fit, tune, evaluate, sweep (about 20 min)
+python -m src.p9_sprt --no-sweep  the same without the trade-off sweep (about 6 min)
+```
+
+### What SPRT is, in one paragraph
+
+Wald's sequential probability ratio test is the textbook answer to "when have
+I heard enough?". After each 1-second chunk it asks how much more likely that
+chunk's score is if the speaker is genuine than if they are an impostor, takes
+the log of that ratio, and adds it to a running total. If the total climbs
+above an upper threshold it accepts; if it falls below a lower one it rejects;
+otherwise it listens to another chunk. The two thresholds come from two
+numbers you choose: alpha (the false-accept rate you are willing to allow) and
+beta (the false-reject rate). If the chunk scores really were independent and
+followed the assumed distributions, Wald proved the real error rates would be
+at or below alpha and beta. At chunk 5 the test is cut off and decides by
+whichever side of zero the total is on.
+
+It is the right comparison for PPO because it is the classical, mathematically
+grounded way of doing exactly what PPO learned to do, with only two numbers to
+tune.
+
+### How it was made fair
+
+* **Same data as PPO.** The score distributions were fitted, and alpha and
+  beta tuned, on the Phase 7 training split only: the 20 training enrolled
+  speakers and 700 impostor utterances. A check in the code refuses to run if
+  any held-out speaker or utterance appears in the fitting data, and a test
+  confirms that it refuses.
+* **Same objective as PPO.** alpha and beta were chosen from a 26 x 26 grid
+  (1e-8 to 0.5, log-spaced) by the reward the hand-tuned rules were tuned on in
+  Phase 7: +1 for a correct decision, -1 for a false accept, -2 for a false
+  reject, -0.05 per chunk, genuine and impostor trials weighted equally.
+* **Same harness.** The tuned SPRT runs through the same episode code as PPO,
+  on the same 3,200 held-out trials. A test confirms the fast version used for
+  tuning and the harness version give identical decisions on all 3,200 trials.
+
+### Fitting the score distributions
+
+| Chunk | Genuine mean | Genuine sd | Impostor mean | Impostor sd |
+|---|---|---|---|---|
+| 1 | 0.475 | 0.124 | 0.079 | 0.090 |
+| 2 to 5 | 0.542 to 0.553 | 0.108 to 0.120 | 0.076 to 0.080 | 0.090 to 0.091 |
+| all chunks pooled | 0.533 | 0.119 | 0.078 | 0.090 |
+
+The first chunk of a genuine utterance scores lower than the rest (probably
+because speech starts a moment into the recording, so chunk 1 holds less of
+it; this was not checked directly).
+That shift is real (ANOVA p = 6e-26 for genuine scores), so two models were
+fitted: one pair of bell curves for all chunks ("pooled"), and a separate pair
+per chunk position ("per chunk index").
+
+The choice between them was made **in advance, by BIC on the training split**,
+a standard rule that rewards fit but charges for extra parameters. BIC chose
+the pooled model (-140,790 against -140,777; lower is better). The per-chunk
+model fits chunk 1 better but needs 16 more parameters to do it, and BIC judged
+that not worth it. The pooled model is the primary result. The per-chunk model
+is reported beside it, and was not swapped in afterwards because it did better
+on the held-out set (see below).
+
+The genuine and impostor curves have different widths, which makes the
+log-likelihood ratio a curve rather than a straight line, and in principle a
+very low score could start to look genuine again. That reversal only happens
+below a score of -1.38. The lowest chunk score anywhere in the data is -0.32,
+so it never happens.
+
+### Held-out result
+
+| | Bal. acc. | FAR | FRR | Mean audio | Held-out reward |
+|---|---|---|---|---|---|
+| **SPRT (pooled), alpha 0.0071, beta 0.0035** | **99.35%** | 1.30% (39 / 3,000) | 0.00% (0 / 200) | 1.421 s | 0.922 |
+| PPO, mean ± std of 3 seeds | 98.90 ± 0.25% | 2.20 ± 0.50% | 0.00% | 1.161 ± 0.029 s | 0.922 ± 0.004 |
+| hand-tuned rule (3 constants) | 98.67% | 2.67% (80 / 3,000) | 0.00% (0 / 200) | 1.497 s | |
+| SPRT (per chunk index), not chosen | 99.47% | 1.07% (32 / 3,000) | 0.00% (0 / 200) | 1.323 s | 0.927 |
+
+SPRT decided at chunk 1, 2, 3, 4 and 5 in 2,254, 700, 142, 52 and 52 trials.
+The FARs rest on 32 or more errors and pass the rule of 30; every FRR is 0 of
+200 and is flagged unreliable, as in M1.
+
+**Are the differences real, or an accident of which 10 speakers were held
+out?** The table below resamples the 10 held-out speakers 1,000 times and
+recomputes both systems on exactly the same resampled trials each time
+(paired bootstrap, seed 1346). An interval that does not include 0 means the
+difference holds up across those resamples.
+
+| SPRT minus | Balanced accuracy | Mean audio |
+|---|---|---|
+| PPO seed 11 | +0.37 pp [+0.08, +0.72] | +0.233 s [+0.190, +0.282] |
+| PPO seed 22 | +0.73 pp [+0.35, +1.22] | +0.291 s [+0.236, +0.352] |
+| PPO seed 33 | +0.25 pp [-0.05, +0.58] | +0.257 s [+0.211, +0.309] |
+| hand-tuned rule | +0.68 pp [+0.28, +1.25] | -0.075 s [-0.112, -0.037] |
+
+### Does SPRT keep Wald's promise?
+
+| | Nominal (chosen) | Measured, training split | Measured, held-out |
+|---|---|---|---|
+| FAR (alpha) | 0.71% | 0.56% (78 / 14,000) | 1.30% (39 / 3,000) |
+| FRR (beta) | 0.35% | 2.50% (10 / 400) | 0.00% (0 / 200) |
+
+Not reliably. On the training data it was tuned on, the false-reject rate is
+about 7 times what Wald's formula promises; on the held-out set the
+false-accept rate is about 1.8 times. The test suite shows the implementation
+is not the cause: on synthetic data that meets Wald's assumptions, the
+measured rates come out *below* the nominal ones, as the theory says (FAR
+2.8% and FRR 3.0% for alpha = beta = 5%). The gap on real data comes from
+three assumptions that do not hold:
+
+1. **Chunks are not independent.** Within one utterance, chunk scores are
+   correlated (0.36 for genuine, 0.43 for impostor). SPRT treats each chunk
+   as fresh evidence, so it becomes confident too quickly and stops early on
+   trials that a few more seconds would have corrected.
+2. **Genuine scores are not bell-shaped.** They have a long tail of low scores
+   (skew -0.94). A genuine speaker on a bad chunk looks more like an impostor
+   than the bell curve expects.
+3. **Truncation.** Wald's guarantee assumes the test can run as long as it
+   needs. Here it is forced to decide at chunk 5, which happened in 52 trials.
+
+So in this system alpha and beta are **tuning knobs, not guarantees**. That is
+a useful finding in itself: the one method here with a theoretical error
+guarantee does not deliver it on real chunk scores.
+
+### What these numbers mean
+
+**SPRT is a strong baseline, and the honest summary is "neither dominates".**
+On the objective every method was tuned for, SPRT and PPO are tied (held-out
+reward 0.922 against 0.922 ± 0.004). They reach it differently: SPRT is more
+accurate (99.35% against 98.90%), mainly through fewer false accepts (1.30%
+against 2.20%), and PPO is cheaper (1.16 s against 1.42 s of audio). The
+paired intervals say both differences are larger than the choice of test
+speakers alone would produce, except the accuracy difference against PPO
+seed 33, whose interval includes 0. The audio difference is clear for all
+three seeds: SPRT listens about a quarter of a second longer.
+
+**SPRT beats the hand-tuned rule outright.** It is more accurate (+0.68 points)
+and uses less audio (0.075 s less), and both intervals exclude 0. With only two
+tuning numbers, it is a better classical baseline than the Phase 7 hand-tuned
+rule, and it should be the comparison PPO is judged against.
+
+**What this does to the Phase 7 claim.** Phase 7 claimed PPO matched the
+hand-tuned rule's accuracy with less audio. That still stands. Against SPRT
+the claim has to be narrower: PPO uses about 18% less audio than SPRT for
+about 0.45 points less balanced accuracy, and on the tuning objective the two
+are level. PPO does not beat a properly tuned SPRT; it sits at a different
+point on the same trade-off.
+
+**The trade-off curve.** `figures/p9_tradeoff_librispeech` sweeps SPRT over
+all 676 (alpha, beta) pairs and the hand-tuned rule over its own grid, all on
+the held-out set, and draws the best error achievable at each amount of audio.
+SPRT's curve sits below the hand-tuned rule's across the range. These curves
+are drawn on held-out data and show what each method *can* reach, not what
+tuning picks; only the marked tuned points are fair comparisons.
+
+**Why the per-chunk-index model is not the headline.** It does slightly better
+on the held-out set (99.47% at 1.32 s, reward 0.927). But the rule (BIC on the
+training split) was fixed before any held-out result existed, and it chose
+the pooled model. Switching now because the
+held-out number is better would be choosing the model on the test data, which
+is exactly the overfitting the fair-tuning rules exist to prevent. It is
+reported so a reader can see the choice made little difference.
+
+**The usual caveat.** These are 10 held-out speakers on LibriSpeech, which M1
+showed is close to a ceiling. The differences are a fraction of a point.
+VoxCeleb1-O (M3 onwards) is a harder test and may separate the methods more
+clearly.
+
+### Outputs
+
+| File | Contents |
+|---|---|
+| `tables/p9_sprt_operating_point.*` | tuned SPRT on the held-out pool, both density models |
+| `tables/p9_sprt_nominal_vs_measured.*` | alpha and beta next to measured FAR and FRR |
+| `tables/p9_sprt_paired_differences.*` | SPRT minus PPO (each seed) and minus the hand-tuned rule, with paired intervals |
+| `tables/p9_sprt_score_shift.*` | chunk-score means and spreads by chunk position |
+| `tables/p9_sprt_tuning_grid.csv` | training reward for all 676 (alpha, beta) pairs, both models |
+| `tables/p9_sweep_*_heldout.csv` | held-out sweeps behind the trade-off figure |
+| `tables/p9_librispeech_main_comparison.*` | PRD table 1, now with the SPRT row |
+| `figures/p9_sprt_score_histograms.{png,pdf}` | chunk scores with both fitted models |
+| `figures/p9_tradeoff_librispeech.{png,pdf}` | audio against error, all systems |
+| `m2_run.json`, `environment_m2.json` | BIC values, fitted parameters, tuned thresholds, versions |

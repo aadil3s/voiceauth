@@ -471,7 +471,35 @@ def main_comparison(score_rows_: list[dict], decision_rows_: list[dict]) -> pd.D
                  "frr_pct": "n/a", "mean_audio_s": "full test utterance",
                  "eer_pct": f"{f['eer_pct']:.2f}", "min_dcf_p0.01": f"{f['min_dcf_p0.01']:.3f}",
                  "min_dcf_p0.05": f"{f['min_dcf_p0.05']:.3f}"})
-    return pd.DataFrame(rows)
+    return fill_sprt_row(pd.DataFrame(rows))
+
+
+SPRT_OPERATING_POINT = p9_common.TABLES_DIR / "p9_sprt_operating_point.csv"
+MAIN_TABLE_NOTE = ("PRD table 1. Held-out pool: 10 enrolled speakers x (20 genuine + 300 impostor) "
+                   "= 200 target and 3,000 impostor trials. EER and minDCF (C_miss = C_fa = 1) only "
+                   "apply to systems that output a score; sequential systems decide and are given "
+                   "by their operating point. Fixed-length rows: the decision columns are the "
+                   "tuned threshold rule, the EER/minDCF columns the mean of k chunk scores.")
+
+
+def fill_sprt_row(table: pd.DataFrame) -> pd.DataFrame:
+    """Put the tuned SPRT's held-out operating point into the SPRT row, if M2 has run."""
+    if not SPRT_OPERATING_POINT.exists():
+        return table
+    op = pd.read_csv(SPRT_OPERATING_POINT)
+    r = op[op.role == "primary"].iloc[0]
+    values = {"method": f"{r['system']}, alpha {r['alpha']:.3g}, beta {r['beta']:.3g}",
+              "type": "sequential",
+              "balanced_accuracy_pct": f"{r['balanced_accuracy_pct']:.2f}",
+              "far_pct": f"{r['far_pct']:.2f}", "frr_pct": f"{r['frr_pct']:.2f}",
+              "mean_audio_s": f"{r['mean_seconds']:.3f}",
+              "eer_pct": "n/a (decides, does not score)", "min_dcf_p0.01": "n/a",
+              "min_dcf_p0.05": "n/a"}
+    table = table.copy()
+    idx = table.index[table["method"].astype(str).str.startswith("SPRT")]
+    for col, v in values.items():
+        table.loc[idx, col] = v
+    return table
 
 
 def det_figure(systems: dict, labels, decisions: dict) -> tuple:
@@ -630,7 +658,7 @@ def main(argv: list[str] | None = None) -> int:
     p9_common.write_table(compact_decision_table(drows), "p9_librispeech_sequential",
                           note.split(" minDCF")[0] + " * = fewer than 30 errors (unreliable).")
     p9_common.write_table(main_comparison(srows, drows), "p9_librispeech_main_comparison",
-                          "PRD table 1, M1 version: SPRT is added in M2. " + note)
+                          MAIN_TABLE_NOTE)
     p9_common.write_table(pd.DataFrame(p4rows), "p9_librispeech_phase4_all_speakers",
                           "Phase 4 trial set (all 30 enrolled speakers x 1,000 impostor "
                           "utterances), with the Phase 9 metrics added. A different, larger "

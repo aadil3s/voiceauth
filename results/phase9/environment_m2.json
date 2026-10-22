@@ -1,0 +1,29 @@
+{
+  "recorded": "2026-10-22T11:13:33+11:00",
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+  "logical_cpus": 12,
+  "ram_gb": 31.9,
+  "torch_threads": 6,
+  "packages": {
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pandas": "3.0.5",
+    "scikit-learn": "1.9.0",
+    "matplotlib": "3.11.1",
+    "torch": "2.13.0+cpu",
+    "torchaudio": "2.11.0+cpu",
+    "speechbrain": "1.1.0",
+    "stable-baselines3": "2.9.0",
+    "gymnasium": "1.3.0",
+    "onnxruntime": "1.30.0",
+    "soundfile": "0.14.0"
+  },
+  "caches": {
+    "huggingface_hub_cache": "F:\\1. Research\\voiceauth\\models\\hub",
+    "torch_hub": "F:\\1. Research\\voiceauth\\models\\hub",
+    "speechbrain_savedir": "F:\\1. Research\\voiceauth\\models\\spkrec-ecapa-voxceleb",
+    "pip_cache": "F:\\pipcache"
+  }
+}
