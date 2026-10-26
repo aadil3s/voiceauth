@@ -330,3 +330,53 @@ clearly.
 | `figures/p9_sprt_score_histograms.{png,pdf}` | chunk scores with both fitted models |
 | `figures/p9_tradeoff_librispeech.{png,pdf}` | audio against error, all systems |
 | `m2_run.json`, `environment_m2.json` | BIC values, fitted parameters, tuned thresholds, versions |
+
+---
+
+## M3: VoxCeleb1-O data check (27 October 2026)
+
+```
+python -m src.p9_voxceleb_check   14 checks, about 1 min
+```
+
+The audio and trial lists are local only, under `data/voxceleb1/` (ignored by
+git). The audio was supplied by Aadil, MD5-verified against the official
+checksum. The cleaned trial list was downloaded from the official VoxCeleb1
+page (VGG, Oxford, `meta/veri_test2.txt`).
+
+| Check | Result |
+|---|---|
+| Speakers | 40 (id10270 to id10309) |
+| Wav files | 4,874, all readable |
+| Format | all 16 kHz, all mono |
+| Cleaned list (`veri_test2.txt`, primary) | 37,611 trials: 18,802 target, 18,809 non-target; 4,708 files referenced, 0 missing |
+| Original list (`veri_test.txt`, secondary) | 37,720 trials: 18,860 target, 18,860 non-target; 4,715 files referenced, 0 missing |
+| Free space on F: | 514 GB |
+
+The cleaned list is exactly the original list with 109 trials removed (58
+target, 51 non-target); it adds nothing new.
+
+**A correction to the PRD.** The PRD says the cleaned list is also on OpenSLR
+SLR49 as `voxceleb1_test_v2.txt`. It is not. That file is the *original*
+37,720-trial list; its "v2" refers to the second version of the VoxCeleb1
+dataset (id-style folder names instead of celebrity names), not to the
+cleaning. The cleaned list is only on the official VoxCeleb1 page. The check
+script accepts OpenSLR's file only as the original list.
+
+### Utterance durations
+
+| min | median | mean | max | total |
+|---|---|---|---|---|
+| 3.96 s | 6.48 s | 8.28 s | 69.04 s | 11.2 h |
+
+Two numbers matter for what comes next:
+
+* **1,316 of 4,874 files (27%) are shorter than 5 s.** The sequential systems
+  were built for exactly five 1-second chunks. How to handle the short files
+  in M5 has to be decided before M5 starts (for example, evaluating the
+  sequential systems only on trials where both files are at least 5 s long,
+  and reporting how many trials that leaves).
+* **734 files (15%) are longer than 12 s**, the input limit of the exported
+  ONNX encoder. This affects the PyTorch against ONNX comparison in M4.
+
+Output: `results/phase9/m3_data_check.json`.

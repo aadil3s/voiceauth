@@ -1,0 +1,113 @@
+{
+  "wav_dir": "data\\voxceleb1\\test\\wav",
+  "durations_s": {
+    "n": 4874,
+    "min": 3.9600625,
+    "p05": 4.0800625,
+    "median": 6.4800625,
+    "mean": 8.275597994460403,
+    "p95": 18.548062499999958,
+    "max": 69.0400625,
+    "total_hours": 11.204240173611112,
+    "under_5s": 1316,
+    "over_12s_onnx_limit": 734
+  },
+  "speakers": 40,
+  "wav_files": 4874,
+  "sample_rates": {
+    "16000": 4874
+  },
+  "channels": {
+    "1": 4874
+  },
+  "cleaned_list": {
+    "path": "data\\voxceleb1\\veri_test2.txt",
+    "trials": 37611,
+    "target": 18802,
+    "non_target": 18809,
+    "distinct_files": 4708,
+    "missing_files": 0
+  },
+  "original_list": {
+    "path": "data\\voxceleb1\\veri_test.txt",
+    "trials": 37720,
+    "target": 18860,
+    "non_target": 18860,
+    "distinct_files": 4715,
+    "missing_files": 0
+  },
+  "free_gb": 513.5,
+  "checks": [
+    {
+      "check": "audio folder exists",
+      "passed": true,
+      "detail": "F:\\1. Research\\voiceauth\\data\\voxceleb1\\test\\wav"
+    },
+    {
+      "check": "40 speakers",
+      "passed": true,
+      "detail": "found 40, id10270 to id10309"
+    },
+    {
+      "check": "4,874 wav files",
+      "passed": true,
+      "detail": "found 4,874"
+    },
+    {
+      "check": "every file readable",
+      "passed": true,
+      "detail": "0 unreadable"
+    },
+    {
+      "check": "sample rate 16 kHz",
+      "passed": true,
+      "detail": "rates found {16000: 4874}"
+    },
+    {
+      "check": "mono",
+      "passed": true,
+      "detail": "channel counts found {1: 4874}"
+    },
+    {
+      "check": "cleaned trial list present (veri_test2.txt)",
+      "passed": true,
+      "detail": "data\\voxceleb1\\veri_test2.txt"
+    },
+    {
+      "check": "cleaned list: every line is '<0|1> <enrol> <test>'",
+      "passed": true,
+      "detail": "37611 lines"
+    },
+    {
+      "check": "cleaned list: 37,611 trials, 18,802 target, 18,809 non-target",
+      "passed": true,
+      "detail": "found 37,611 / 18,802 / 18,809"
+    },
+    {
+      "check": "cleaned list: every path exists under test/wav",
+      "passed": true,
+      "detail": "4,708 distinct files referenced, 0 missing"
+    },
+    {
+      "check": "original list: every line is '<0|1> <enrol> <test>'",
+      "passed": true,
+      "detail": "37720 lines"
+    },
+    {
+      "check": "original list: 37,720 trials",
+      "passed": true,
+      "detail": "found 37,720"
+    },
+    {
+      "check": "original list: every path exists under test/wav",
+      "passed": true,
+      "detail": "4,715 distinct files referenced, 0 missing"
+    },
+    {
+      "check": "free space on F: at least 10 GB",
+      "passed": true,
+      "detail": "514 GB free"
+    }
+  ],
+  "all_passed": true
+}
