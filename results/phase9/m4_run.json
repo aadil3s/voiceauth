@@ -1,0 +1,50 @@
+{
+  "model_card": {
+    "url": "https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb",
+    "accessed": "2026-10-27",
+    "eer_pct": 0.8,
+    "quote_performance": "The model performance on Voxceleb1-test set(Cleaned) is: Release 05-03-21, EER(%) 0.80",
+    "quote_training": "It is trained on Voxceleb 1+ Voxceleb2 training data.",
+    "quote_scoring": "Speaker Verification is performed using cosine distance between speaker embeddings.",
+    "trained_with": "SpeechBrain (aa018540)",
+    "not_stated": "score normalisation, minDCF, test-time cropping"
+  },
+  "training_speakers": {
+    "checked": true,
+    "n_training_speakers": 7205,
+    "voxceleb1_dev_speakers": 1211,
+    "voxceleb2_dev_speakers": 5994,
+    "test_speakers_in_training": [],
+    "source": "models\\hub\\models--speechbrain--spkrec-ecapa-voxceleb\\snapshots\\0f99f2d0ebe89ac095bcc5903c4dd8f72b367286\\label_encoder.txt"
+  },
+  "parity": {
+    "eer_pct": {
+      "pytorch_full": 0.8985060343452602,
+      "pytorch_12s": 0.9144558456058269,
+      "onnx_fp16_12s": 0.9144558456058269
+    },
+    "onnx_minus_pytorch_12s_pp": 0.0,
+    "cut_minus_full_pytorch_pp": 0.015949811260566715,
+    "files_cut_to_12s": 734,
+    "embedding_cosine_pytorch12_vs_onnx": {
+      "min": 0.9999985694885254,
+      "mean": 0.9999992847442627,
+      "p01": 0.999998927116394
+    },
+    "trial_score_abs_diff": {
+      "max": 0.0005407780408859253,
+      "mean": 8.983708539744839e-05
+    }
+  },
+  "stops": [],
+  "trial_lists": {
+    "cleaned": "data\\voxceleb1\\veri_test2.txt",
+    "original": "data\\voxceleb1\\veri_test.txt"
+  },
+  "variants": {
+    "pytorch_full": "PyTorch, full utterance",
+    "pytorch_12s": "PyTorch, first 12 s",
+    "onnx_fp16_12s": "ONNX fp16 (watch), first 12 s"
+  },
+  "minutes": 30.87254931833328
+}

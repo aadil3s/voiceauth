@@ -380,3 +380,107 @@ Two numbers matter for what comes next:
   ONNX encoder. This affects the PyTorch against ONNX comparison in M4.
 
 Output: `results/phase9/m3_data_check.json`.
+
+---
+
+## M4: VoxCeleb1-O standard protocol (27 October 2026)
+
+```
+python -m src.p9_voxceleb     embed (about 2 h first run, cached after), score, report
+```
+
+### What was run
+
+Every one of the 4,874 test files was embedded once and each of the 37,611
+cleaned-list trials scored by raw cosine similarity, with no score
+normalisation. Three encoder variants:
+
+1. **PyTorch, full utterance**: the research-pipeline encoder on the whole
+   file. This is the primary result.
+2. **PyTorch, first 12 s**: the same encoder, every file cut to its first 12 s.
+3. **ONNX fp16 (watch), first 12 s**: the exact model file shipped on the
+   watch, run on the laptop with ONNX Runtime. It accepts at most 12 s of
+   audio, so 734 files (15%) are cut.
+
+Variants 2 and 3 see identical audio, so comparing them isolates the effect of
+the conversion. Comparing 1 and 2 isolates the effect of the cut.
+
+### Results (cleaned list, 95% intervals over the 40 enrolment speakers)
+
+| Encoder | EER | minDCF (P = 0.01) | minDCF (P = 0.05) |
+|---|---|---|---|
+| **PyTorch, full utterance** | **0.90% [0.64, 1.18]** | 0.110 [0.072, 0.140] | 0.069 [0.049, 0.090] |
+| PyTorch, first 12 s | 0.91% [0.65, 1.18] | 0.107 [0.073, 0.137] | 0.069 [0.048, 0.090] |
+| ONNX fp16 (watch), first 12 s | 0.91% [0.65, 1.18] | 0.107 [0.073, 0.137] | 0.069 [0.048, 0.090] |
+| Model card (published) | 0.80% | not stated | not stated |
+
+On the original 37,720-trial list the same three give 1.04%, 1.05% and 1.05%.
+At FAR = 1%, the full-utterance FRR is 0.79% (148 of 18,802 genuine trials
+rejected); at FAR = 0.1% it is 5.5% (1,036). Both rest on well over 30 errors,
+so unlike LibriSpeech these low-FAR figures are reliable.
+
+### Checks
+
+* **Sanity check passed.** The primary EER, 0.90%, is well under the PRD's 2%
+  stop limit, so preprocessing matches what the encoder expects.
+* **The watch model matches PyTorch.** On identical audio, the ONNX fp16 EER
+  equals the PyTorch EER to three decimal places (difference +0.000
+  percentage points; the stop limit was 0.2). Every one of the 4,874
+  embeddings has cosine similarity above 0.99999 with its PyTorch
+  counterpart, and no trial score moves by more than 0.0005. This confirms the
+  deployment parity results on 4,874 files the deployment work never saw.
+* **The 12 s cut costs almost nothing**: +0.016 percentage points of EER, well
+  inside the interval.
+* **The test speakers were not in training.** The model card says the encoder
+  was "trained on Voxceleb 1+ Voxceleb2 training data". Its own label encoder
+  lists the 7,205 speakers it was trained on (1,211 VoxCeleb1 development and
+  5,994 VoxCeleb2 development speakers), and none of the 40 VoxCeleb1 test
+  speakers (id10270 to id10309) is among them.
+
+### Our 0.90% against the model card's 0.80%
+
+The model card says: "The model performance on Voxceleb1-test set(Cleaned) is:
+Release 05-03-21, EER(%) 0.80", with verification "performed using cosine
+distance between speaker embeddings". It does not say whether scores were
+normalised.
+
+SpeechBrain's own evaluation recipe for this model
+(`recipes/VoxCeleb/SpeakerRec/hparams/verification_ecapa.yaml`, develop
+branch) uses the same cleaned list and has `score_norm: s-norm` switched on,
+with a cohort of 20,000 training utterances. Score normalisation typically
+lowers EER a little. So the most likely explanation for the 0.1-point gap is
+that the published figure used s-norm and ours, by design, does not. This
+could not be confirmed here: s-norm needs the VoxCeleb development audio for
+its cohort, which is not on this machine. The gap is in any case inside our
+interval (0.64% to 1.18%), so the two figures are statistically consistent.
+
+### What these numbers mean
+
+**The encoder performs on VoxCeleb as published.** Below 1% EER means that, at
+the threshold where both errors are equal, fewer than 1 in 100 genuine
+attempts is rejected and fewer than 1 in 100 impostor attempts accepted, on
+full-length utterances (median 6.5 s).
+
+**This is the encoder's home ground, and LibriSpeech is not.** The encoder was
+trained on VoxCeleb (celebrity interviews from YouTube). LibriSpeech
+(audiobook readings) is a different domain. So this result is the in-domain
+check; every LibriSpeech result in this project is, for the encoder,
+cross-domain. That LibriSpeech nonetheless looks easier (M1) says more about
+LibriSpeech's clean read speech, and the small held-out set, than about the
+encoder.
+
+**The model on the watch is as accurate as the research model.** The fp16
+conversion changed nothing measurable on 37,611 trials. Any accuracy
+difference later seen on the watch would come from the microphone or the
+recording conditions, not from the conversion.
+
+### Outputs
+
+| File | Contents |
+|---|---|
+| `tables/p9_voxceleb_standard.*` | PRD table 2: all three encoders on both lists, intervals, model card row |
+| `figures/p9_det_voxceleb.{png,pdf}` | DET curves, the three encoders |
+| `m4_run.json` | model card quotes and source, training-speaker check, parity details |
+| `environment_m4.json` | package versions and hardware |
+
+Embeddings are cached in `data/embeddings/p9_vox_*.npz` (not committed) for M5.
