@@ -1,0 +1,63 @@
+{
+  "note": "NOT the official VoxCeleb1-O protocol: speaker-disjoint calibration/evaluation halves of the 40 test speakers (seed 1347); results on the evaluation half only; trials whose test file is at least 5 s.",
+  "seed_split": 1347,
+  "calibration_speakers": [
+    "id10272",
+    "id10273",
+    "id10274",
+    "id10275",
+    "id10278",
+    "id10281",
+    "id10283",
+    "id10285",
+    "id10287",
+    "id10288",
+    "id10290",
+    "id10291",
+    "id10295",
+    "id10300",
+    "id10301",
+    "id10302",
+    "id10304",
+    "id10306",
+    "id10307",
+    "id10308"
+  ],
+  "evaluation_speakers": [
+    "id10270",
+    "id10271",
+    "id10276",
+    "id10277",
+    "id10279",
+    "id10280",
+    "id10282",
+    "id10284",
+    "id10286",
+    "id10289",
+    "id10292",
+    "id10293",
+    "id10294",
+    "id10296",
+    "id10297",
+    "id10298",
+    "id10299",
+    "id10303",
+    "id10305",
+    "id10309"
+  ],
+  "calibration_trials": 10901,
+  "evaluation_trials": 9580,
+  "dropped_cross_half_trials": 7055,
+  "maps": {
+    "impostor statistics": {
+      "a": 1.0910975933074951,
+      "b": 0.06523871421813965
+    },
+    "both class means": {
+      "a": 1.3475035429000854,
+      "b": 0.06227405369281769
+    }
+  },
+  "reference": "LibriSpeech training split chunk scores",
+  "minutes": 2.4384194483330552
+}

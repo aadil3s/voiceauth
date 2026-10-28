@@ -632,3 +632,97 @@ every method alike, evaluated on the other half. That needs Aadil's approval.
 | `figures/p9_tradeoff_voxceleb.{png,pdf}` | PRD figure 2 |
 | `figures/p9_stopping_chunks.{png,pdf}` | PRD figure 7, both corpora |
 | `m5_run.json`, `environment_m5.json` | trial counts, frozen parameters, versions |
+
+---
+
+## M7 (optional, approved): recalibrated transfer (28 October 2026)
+
+```
+python -m src.p9_voxceleb_m7      about 3 min, uses the M4/M5 caches
+```
+
+**This is not the official VoxCeleb1-O protocol.** It asks one question: if
+the VoxCeleb scores are put back on the scale the methods were tuned for, does
+PPO's LibriSpeech advantage return?
+
+### How it was kept fair
+
+* The 40 test speakers were split once into a calibration half and an
+  evaluation half of 20 each (seed 1347). A trial counts for a half only if
+  both its speakers are in it, so no speaker appears in both. That leaves
+  10,901 calibration trials and 9,580 evaluation trials (6,479 target); 7,055
+  trials that mix the halves are dropped. Only trials with a test file of at
+  least 5 s are used, as in M5.
+* One affine score map, s' = a * s + b, is fitted on the calibration half and
+  applied to the chunk scores fed to **every** method. No method is changed or
+  retuned: PPO, the two rules, fixed k and SPRT all keep their LibriSpeech
+  parameters. Every number below is from the evaluation half only.
+* Two maps were fixed in advance:
+  * **primary, impostor statistics** (the PRD's suggestion): shift and scale so
+    VoxCeleb impostor scores have the LibriSpeech training impostors' mean and
+    spread. s' = 1.091 s + 0.065. It needs only impostor recordings, which a
+    real deployment could collect without knowing who the user is.
+  * **secondary, both class means**: map the VoxCeleb impostor and genuine
+    means onto LibriSpeech's. s' = 1.348 s + 0.062. It needs labelled genuine
+    trials, so it is less realistic. 68 of 47,900 mapped chunk scores went
+    above 1 and were clipped to 1, the top of the cosine range.
+* An affine map does not change any EER. It only moves where the frozen
+  thresholds fall relative to the scores.
+
+After the primary map the evaluation half's genuine chunk scores average 0.46
+(LibriSpeech 0.53) and impostors 0.074 (LibriSpeech 0.078): the impostor side
+now matches, the genuine side is still a little low because the two groups
+are closer together on VoxCeleb. The secondary map brings the genuine mean to
+0.56.
+
+### Results (evaluation half, 9,580 trials)
+
+| Method | Uncalibrated | Recalibrated, primary | Recalibrated, secondary |
+|---|---|---|---|
+| PPO, mean of 3 seeds | 87.1% at 1.30 s | 95.0% at 1.20 s | 96.0% at 1.14 s |
+| hand-tuned rule | 90.6% at 1.75 s | 96.5% at 1.44 s | 96.7% at 1.31 s |
+| per-chunk rule | 91.8% at 1.68 s | 97.4% at 1.44 s | 97.3% at 1.32 s |
+| SPRT (pooled) | 88.9% at 1.75 s | 96.5% at 1.49 s | 97.4% at 1.33 s |
+| fixed 3 chunks | 88.8% | 96.9% | 98.2% |
+| fixed 5 chunks | 93.9% | 98.6% | 98.6% |
+
+(balanced accuracy at mean audio used)
+
+Paired differences on the evaluation half, 95% intervals over its 20
+speakers:
+
+| Comparison | Uncalibrated | Primary map | Secondary map |
+|---|---|---|---|
+| PPO minus hand-tuned, accuracy | -3.0 to -4.1 pp | -1.4 to -1.7 pp | -0.4 to -0.8 pp |
+| PPO minus hand-tuned, audio | -0.41 to -0.52 s | -0.22 to -0.29 s | -0.15 to -0.20 s |
+| SPRT minus PPO, accuracy | +1.2 to +2.4 pp | +1.4 to +1.7 pp | +1.1 to +1.5 pp |
+
+(range across the three PPO seeds; every interval excludes 0)
+
+### What these numbers mean
+
+**Recalibration fixes most of the damage, for every method.** One two-number
+map, fitted on other speakers, lifts balanced accuracy by 5 to 8 points
+across the board, mostly by cutting false rejects (PPO's FRR falls from
+25.6% to 9.3% with the primary map). The M5 collapse was mostly a scale
+problem, not a sign that the policies learned nothing useful.
+
+**PPO's gap to the hand-tuned rule shrinks but does not close.** It goes from
+about 3.5 points behind to about 1.5 (primary map) and about 0.7 (secondary
+map), and every interval still excludes 0. PPO keeps a real audio saving: 17%
+less than the hand-tuned rule with the primary map (1.20 s against 1.44 s)
+and 13% with the secondary (1.14 s against 1.31 s). So on VoxCeleb, even
+recalibrated, PPO trades a little accuracy for less audio. It does not match
+the hand-tuned rule's accuracy as it did on LibriSpeech.
+
+**SPRT stays ahead of PPO on accuracy** by 1.1 to 1.7 points under either map,
+using 0.17 to 0.33 s more audio: the same trade-off as on LibriSpeech.
+
+**The per-chunk rule is the most robust adaptive method** in every condition.
+And with enough audio, a fixed rule does best (98.6% at 5 s), but at four
+times PPO's audio.
+
+**Limits of this test.** The evaluation half has 20 speakers, so the
+intervals are wider than in M5. The map is fitted on VoxCeleb speakers, which
+a deployed system would not have; the primary map's impostor-only
+requirement is the realistic version. PPO was not retrained, by design.
