@@ -36,6 +36,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import torch.onnx  # noqa: F401  must load before speechbrain (see deploy/export_models.py)
 import pandas as pd
 
 from . import audio, config, p9_common, p9_metrics as m

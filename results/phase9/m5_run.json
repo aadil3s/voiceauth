@@ -1,0 +1,26 @@
+{
+  "trials_total": 37611,
+  "trials_test_shorter_than_k": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 592,
+    "5": 10075
+  },
+  "sequential_trials": 27536,
+  "sequential_target": 13796,
+  "sequential_impostor": 13740,
+  "enrolment_speakers": 40,
+  "frozen_sprt": {
+    "alpha": 0.007099327371904443,
+    "beta": 0.003493481140956907,
+    "upper_A": 4.944255638178627,
+    "lower_B": -5.6497319308049105
+  },
+  "frozen_hysteresis": {
+    "lo": 0.16831952333450317,
+    "hi": 0.344698041677475,
+    "final": 0.24816851317882538
+  },
+  "minutes": 7.39722403500006
+}

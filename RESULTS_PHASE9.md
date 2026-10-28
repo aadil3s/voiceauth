@@ -484,3 +484,151 @@ recording conditions, not from the conversion.
 | `environment_m4.json` | package versions and hardware |
 
 Embeddings are cached in `data/embeddings/p9_vox_*.npz` (not committed) for M5.
+
+---
+
+## M5: VoxCeleb1-O duration and zero-shot sequential evaluation (28 October 2026)
+
+```
+python -m src.p9_voxceleb_short   short-segment embeddings (about 3 h, cached, resumable)
+python -m src.p9_voxceleb_m5      duration table, sequential test, figures (about 7 min)
+```
+
+### Protocol, and how it differs from LibriSpeech
+
+* **Enrolment.** VoxCeleb1-O enrols with **one utterance per trial**, used in
+  full (median 6.5 s; the ONNX encoder sees its first 12 s). The LibriSpeech
+  pipeline enrolled each speaker with a **template, the mean of 10 five-second
+  embeddings**. A template averages out one bad recording; a single utterance
+  does not. This alone makes VoxCeleb harder, and it is one reason the two
+  sets of numbers cannot be compared directly.
+* **Test side.** The first k seconds, k = 1 to 5, cut with the pipeline's
+  chunking code. A trial whose test file is shorter than k seconds is left out
+  at that k, the rule the pipeline already uses: 592 trials at k = 4 and
+  10,075 at k = 5 (none at k = 1 to 3). Because the trial set changes, every k
+  is also reported on one common set: the 27,536 trials whose test file is at
+  least 5 s long.
+
+### Duration: EER against test length (cleaned list, 95% intervals)
+
+| Test audio | PyTorch, one embedding | ONNX fp16 (watch) | PyTorch, mean of k chunk scores* |
+|---|---|---|---|
+| 1 s | 7.71% [7.01, 8.51] | 7.77% | 7.77% |
+| 2 s | 2.48% [2.01, 2.93] | 2.49% | 3.50% |
+| 3 s | 1.54% [1.18, 1.89] | 1.56% | 2.20% |
+| 4 s | 1.15% [0.85, 1.43] | 1.16% | 1.70% |
+| 5 s | 1.01% [0.71, 1.32] | 1.00% | 1.48% |
+| full utterance | 0.90% [0.64, 1.18] | 0.91% | |
+
+\* On the common set of trials with a test file of at least 5 s. On that set
+the one-embedding column is within 0.06 points of the figures above at every
+k, so the changing trial set does not distort the curve.
+
+minDCF follows the same shape (P = 0.01: 0.53 at 1 s, 0.18 at 3 s, 0.11 for
+the full utterance). Every figure rests on hundreds of errors or more, so all
+are reliable.
+
+**What this means.** On VoxCeleb, cutting the test side to 1 second makes
+errors 8.6 times more frequent than with the full utterance. Most of the loss
+is recovered by 3 seconds (1.5%), and beyond 4 seconds there is little left
+to gain. The watch's fp16 encoder tracks PyTorch at every length (largest gap
+0.06 points). Adding up 1-second chunk scores is clearly worse than one
+embedding of the same audio (2.20% against 1.54% at 3 s), confirming on
+in-domain data the gap M1 found on LibriSpeech: every sequential method here
+works from chunk scores and pays that price.
+
+### Zero-shot sequential test
+
+27,536 trials (13,796 target, 13,740 impostor), each streaming five PyTorch
+chunk scores into every method through the Phase 7 harness. **Every parameter
+frozen exactly as trained or tuned on LibriSpeech.**
+
+| Method | Bal. acc. | FAR | FRR | Mean audio |
+|---|---|---|---|---|
+| PPO, mean ± std of 3 seeds | 86.14 ± 0.62% | 0.09% | 27.6% | 1.244 ± 0.049 s |
+| hand-tuned rule (3 constants) | 89.99% | 0.10% (14) | 19.9% (2,749) | 1.615 s |
+| per-chunk rule (10 constants) | 91.44% | 0.09% (13) | 17.0% (2,350) | 1.562 s |
+| SPRT (pooled) | 87.85% | 0.04% (6) | 24.3% (3,347) | 1.607 s |
+| fixed threshold, 1 chunk | 88.65% | 0.90% (124) | 21.8% (3,006) | 1 s |
+| fixed threshold, 3 chunks | 87.93% | 0.04% (6) | 24.1% (3,324) | 3 s |
+| fixed threshold, 5 chunks | 93.48% | 0.10% (14) | 12.9% (1,784) | 5 s |
+
+Most FARs here rest on fewer than 30 false accepts and are flagged unreliable;
+every FRR rests on thousands of errors and is solid. This is the reverse of
+LibriSpeech.
+
+Paired differences, same trials, 95% intervals over the 40 enrolment speakers:
+
+| Comparison | Balanced accuracy | Mean audio |
+|---|---|---|
+| PPO (each seed) minus hand-tuned rule | -3.4 to -4.5 pp, every interval below 0 | -0.34 to -0.43 s, every interval below 0 |
+| SPRT minus PPO (each seed) | +1.2 to +2.4 pp, every interval above 0 | +0.33 to +0.42 s |
+| SPRT minus hand-tuned rule | -2.1 pp [-2.9, -1.5] | -0.01 s [-0.03, +0.01] |
+
+### Why every method does worse: the scores moved
+
+| Per-chunk cosine scores | Genuine mean (sd) | Impostor mean (sd) | Separation d' |
+|---|---|---|---|
+| LibriSpeech training split | 0.533 (0.119) | 0.078 (0.090) | 4.32 |
+| LibriSpeech held-out pool | 0.545 (0.098) | 0.091 (0.094) | 4.74 |
+| **VoxCeleb1-O** | **0.357 (0.131)** | **0.012 (0.083)** | **3.15** |
+
+Two things changed at once. Genuine scores dropped by about 0.18 (one
+enrolment utterance instead of a template, and harder, more varied audio), and
+the two groups moved closer together (d' 3.15 against 4.3). The thresholds
+learned on LibriSpeech now sit too high. For example, the hand-tuned rule
+rejects at chunk 1 if the score is at or below 0.168. On LibriSpeech that
+happens to 2% of genuine chunk-1 scores in the training split and to none
+in the held-out pool; on VoxCeleb it happens to 12.9%, about one in eight. So every frozen method rejects
+far too many genuine speakers (FRR 13 to 29%) and almost never accepts an
+impostor (FAR at or below 0.1% for every adaptive method). It is a calibration
+failure common to all methods, not a failure of any one of them, and it is the
+result the PRD asked to check for.
+
+### What these numbers mean
+
+**Did the 22% audio saving carry over? Half of it.** PPO again uses about a
+quarter less audio than the hand-tuned rule (1.24 s against 1.62 s, 23% less,
+and all three seeds' intervals exclude 0). But on LibriSpeech it did so at
+matched accuracy; on VoxCeleb it is 3.4 to 4.5 points *less* accurate, and the
+intervals exclude 0. So the claim "same accuracy, less audio" does not
+transfer zero-shot. PPO learned to stop very early (it decides at chunk 1 in
+80 to 85% of trials and never waits for chunk 5), which suited LibriSpeech's
+well-separated scores and costs it on VoxCeleb, where a genuine speaker's
+first chunk is often ambiguous.
+
+**Ranking under transfer.** The per-chunk rule transfers best (91.4% at
+1.56 s), then the hand-tuned rule (90.0%), SPRT (87.9%) and PPO (86.1%).
+The methods with the most freedom to fit LibriSpeech (PPO's network, SPRT's
+fitted densities) lose most when the scores move. A fixed 5-chunk rule is the
+most accurate of all (93.5%) because averaging five scores dilutes the
+miscalibration, but it always uses 5 s.
+
+**The trade-off figure shows the loss is calibration, not the idea of
+stopping early.** `figures/p9_tradeoff_voxceleb` sweeps the hand-tuned rule
+over thresholds spread across VoxCeleb's own score range. With thresholds
+placed for VoxCeleb, it could reach 3.7% balanced error using at most 1.5 s,
+against 10% with its frozen LibriSpeech thresholds. That curve is drawn on the test
+data itself, so it is an upper bound on what recalibration could achieve, not
+a result. The SPRT curve cannot reach as far because its grid moves only
+alpha and beta, not the frozen densities.
+
+**Implication.** A fair zero-shot comparison was the PRD's requirement and is
+what is reported here. The results show a clear score shift, which is exactly
+the condition the PRD set for the optional recalibrated transfer (M7): one
+score normalisation fitted on half of the VoxCeleb speakers and applied to
+every method alike, evaluated on the other half. That needs Aadil's approval.
+
+### Outputs
+
+| File | Contents |
+|---|---|
+| `tables/p9_voxceleb_duration.*` | PRD table 3: EER, minDCF and intervals for 1-5 s and full, both encoders, both trial sets, chunk averages |
+| `tables/p9_voxceleb_sequential.*` | PRD table 4: every frozen method, with stopping distributions and reward |
+| `tables/p9_voxceleb_paired_differences.*` | PPO against the hand-tuned rule, SPRT against both |
+| `tables/p9_score_shift_librispeech_voxceleb.*` | per-chunk score statistics on both corpora |
+| `tables/p9_sweep_*_voxceleb.csv` | sweeps behind the trade-off figure |
+| `figures/p9_eer_vs_duration_voxceleb.{png,pdf}` | PRD figure 5 |
+| `figures/p9_tradeoff_voxceleb.{png,pdf}` | PRD figure 2 |
+| `figures/p9_stopping_chunks.{png,pdf}` | PRD figure 7, both corpora |
+| `m5_run.json`, `environment_m5.json` | trial counts, frozen parameters, versions |

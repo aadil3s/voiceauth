@@ -1,0 +1,33 @@
+VoxCeleb1-O cleaned list. Enrolment side: full utterance (ONNX fp16: first 12 s). Test side: first k seconds via the chunking code. 'all trials long enough' drops trials whose test file is shorter than k s (count in trials_excluded_too_short); 'test file at least 5 s' is one common trial set for every k. 95% intervals: bootstrap over the 40 enrolment speakers, 1000 resamples, seed 1346.
+
+| system | encoder | definition | seconds | trial_set | trials_excluded_too_short | n_target | n_impostor | eer_pct | eer_ci_low_pct | eer_ci_high_pct | min_dcf_0.01 | min_dcf_0.01_ci_low | min_dcf_0.01_ci_high | min_dcf_0.05 | min_dcf_0.05_ci_low | min_dcf_0.05_ci_high |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| PyTorch, one embedding of first 1 s | pytorch | single embedding | 1 | all trials long enough | 0 | 18802 | 18809 | 7.712 | 7.013 | 8.514 | 0.5346 | 0.4704 | 0.5894 | 0.3832 | 0.335 | 0.434 |
+| PyTorch, one embedding of first 2 s | pytorch | single embedding | 2 | all trials long enough | 0 | 18802 | 18809 | 2.478 | 2.014 | 2.929 | 0.2754 | 0.2112 | 0.3287 | 0.1641 | 0.1273 | 0.1985 |
+| PyTorch, one embedding of first 3 s | pytorch | single embedding | 3 | all trials long enough | 0 | 18802 | 18809 | 1.542 | 1.184 | 1.886 | 0.1823 | 0.1235 | 0.2277 | 0.1131 | 0.07986 | 0.1406 |
+| PyTorch, one embedding of first 4 s | pytorch | single embedding | 4 | all trials long enough | 592 | 18507 | 18512 | 1.145 | 0.8505 | 1.432 | 0.1424 | 0.09989 | 0.1892 | 0.08677 | 0.06128 | 0.108 |
+| PyTorch, one embedding of first 5 s | pytorch | single embedding | 5 | all trials long enough | 10075 | 13796 | 13740 | 1.012 | 0.7062 | 1.317 | 0.1267 | 0.07962 | 0.1705 | 0.0753 | 0.05204 | 0.09936 |
+| PyTorch, full utterance | pytorch | single embedding | full | all trials long enough | 0 | 18802 | 18809 | 0.8985 | 0.6415 | 1.179 | 0.1104 | 0.07232 | 0.1402 | 0.0694 | 0.04855 | 0.08958 |
+| PyTorch, one embedding of first 1 s | pytorch | single embedding | 1 | test file at least 5 s | 10075 | 13796 | 13740 | 7.77 | 7.155 | 8.461 | 0.5303 | 0.4662 | 0.5871 | 0.3746 | 0.3248 | 0.4233 |
+| PyTorch, one embedding of first 2 s | pytorch | single embedding | 2 | test file at least 5 s | 10075 | 13796 | 13740 | 2.445 | 1.968 | 2.929 | 0.2845 | 0.2132 | 0.3462 | 0.1615 | 0.1236 | 0.1987 |
+| PyTorch, one embedding of first 3 s | pytorch | single embedding | 3 | test file at least 5 s | 10075 | 13796 | 13740 | 1.515 | 1.151 | 1.849 | 0.1767 | 0.122 | 0.2262 | 0.1117 | 0.07648 | 0.1427 |
+| PyTorch, one embedding of first 4 s | pytorch | single embedding | 4 | test file at least 5 s | 10075 | 13796 | 13740 | 1.157 | 0.8393 | 1.471 | 0.1495 | 0.09868 | 0.2004 | 0.08388 | 0.05642 | 0.1055 |
+| PyTorch, one embedding of first 5 s | pytorch | single embedding | 5 | test file at least 5 s | 10075 | 13796 | 13740 | 1.012 | 0.7062 | 1.317 | 0.1267 | 0.07962 | 0.1705 | 0.0753 | 0.05204 | 0.09936 |
+| PyTorch, full utterance | pytorch | single embedding | full | test file at least 5 s | 10075 | 13796 | 13740 | 0.8263 | 0.5727 | 1.082 | 0.1038 | 0.06183 | 0.1307 | 0.06342 | 0.04112 | 0.08265 |
+| ONNX fp16 (watch), one embedding of first 1 s | onnx_fp16 | single embedding | 1 | all trials long enough | 0 | 18802 | 18809 | 7.77 | 7.061 | 8.556 | 0.5419 | 0.4694 | 0.6016 | 0.3844 | 0.3356 | 0.4367 |
+| ONNX fp16 (watch), one embedding of first 2 s | onnx_fp16 | single embedding | 2 | all trials long enough | 0 | 18802 | 18809 | 2.488 | 2.012 | 2.92 | 0.272 | 0.2118 | 0.3332 | 0.1635 | 0.1276 | 0.1969 |
+| ONNX fp16 (watch), one embedding of first 3 s | onnx_fp16 | single embedding | 3 | all trials long enough | 0 | 18802 | 18809 | 1.563 | 1.203 | 1.9 | 0.1838 | 0.1243 | 0.231 | 0.111 | 0.07825 | 0.139 |
+| ONNX fp16 (watch), one embedding of first 4 s | onnx_fp16 | single embedding | 4 | all trials long enough | 592 | 18507 | 18512 | 1.161 | 0.851 | 1.452 | 0.1435 | 0.1005 | 0.1893 | 0.08358 | 0.05997 | 0.1052 |
+| ONNX fp16 (watch), one embedding of first 5 s | onnx_fp16 | single embedding | 5 | all trials long enough | 10075 | 13796 | 13740 | 1.004 | 0.7121 | 1.307 | 0.1273 | 0.07982 | 0.1715 | 0.07559 | 0.05184 | 0.0992 |
+| ONNX fp16 (watch), full utterance | onnx_fp16 | single embedding | full | all trials long enough | 0 | 18802 | 18809 | 0.9145 | 0.654 | 1.181 | 0.1073 | 0.07326 | 0.137 | 0.06924 | 0.04815 | 0.09005 |
+| ONNX fp16 (watch), one embedding of first 1 s | onnx_fp16 | single embedding | 1 | test file at least 5 s | 10075 | 13796 | 13740 | 7.807 | 7.179 | 8.525 | 0.5473 | 0.4737 | 0.6011 | 0.3754 | 0.3245 | 0.424 |
+| ONNX fp16 (watch), one embedding of first 2 s | onnx_fp16 | single embedding | 2 | test file at least 5 s | 10075 | 13796 | 13740 | 2.445 | 1.977 | 2.95 | 0.2864 | 0.2155 | 0.3507 | 0.1605 | 0.1237 | 0.1943 |
+| ONNX fp16 (watch), one embedding of first 3 s | onnx_fp16 | single embedding | 3 | test file at least 5 s | 10075 | 13796 | 13740 | 1.544 | 1.182 | 1.869 | 0.1789 | 0.1209 | 0.2282 | 0.1099 | 0.07427 | 0.1417 |
+| ONNX fp16 (watch), one embedding of first 4 s | onnx_fp16 | single embedding | 4 | test file at least 5 s | 10075 | 13796 | 13740 | 1.182 | 0.8442 | 1.472 | 0.1504 | 0.09814 | 0.2015 | 0.0822 | 0.05492 | 0.1049 |
+| ONNX fp16 (watch), one embedding of first 5 s | onnx_fp16 | single embedding | 5 | test file at least 5 s | 10075 | 13796 | 13740 | 1.004 | 0.7121 | 1.307 | 0.1273 | 0.07982 | 0.1715 | 0.07559 | 0.05184 | 0.0992 |
+| ONNX fp16 (watch), full utterance | onnx_fp16 | single embedding | full | test file at least 5 s | 10075 | 13796 | 13740 | 0.8224 | 0.5807 | 1.067 | 0.09942 | 0.06474 | 0.1311 | 0.06471 | 0.04161 | 0.08371 |
+| PyTorch, mean of 1 chunk scores | pytorch | chunk average | 1 | test file at least 5 s | 10075 | 13796 | 13740 | 7.77 | 7.155 | 8.461 | 0.5303 | 0.4662 | 0.5871 | 0.3746 | 0.3248 | 0.4233 |
+| PyTorch, mean of 2 chunk scores | pytorch | chunk average | 2 | test file at least 5 s | 10075 | 13796 | 13740 | 3.501 | 2.994 | 4.039 | 0.3546 | 0.2758 | 0.4057 | 0.2098 | 0.169 | 0.2535 |
+| PyTorch, mean of 3 chunk scores | pytorch | chunk average | 3 | test file at least 5 s | 10075 | 13796 | 13740 | 2.198 | 1.778 | 2.629 | 0.2569 | 0.1853 | 0.3285 | 0.1529 | 0.1141 | 0.1864 |
+| PyTorch, mean of 4 chunk scores | pytorch | chunk average | 4 | test file at least 5 s | 10075 | 13796 | 13740 | 1.703 | 1.349 | 2.089 | 0.2335 | 0.1599 | 0.2968 | 0.12 | 0.08605 | 0.1514 |
+| PyTorch, mean of 5 chunk scores | pytorch | chunk average | 5 | test file at least 5 s | 10075 | 13796 | 13740 | 1.485 | 1.132 | 1.85 | 0.2047 | 0.138 | 0.2623 | 0.1039 | 0.07427 | 0.1313 |

@@ -441,7 +441,9 @@ def pareto(frame: pd.DataFrame, x: str, y: str) -> pd.DataFrame:
     return pd.DataFrame(keep)
 
 
-def tradeoff_figure(sprt_sweep, hyst_sweep, points: dict) -> tuple:
+def tradeoff_figure(sprt_sweep, hyst_sweep, points: dict,
+                    name: str = "p9_tradeoff_librispeech", ylim: float = 6,
+                    tuned_on: str = "training split") -> tuple:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -460,31 +462,31 @@ def tradeoff_figure(sprt_sweep, hyst_sweep, points: dict) -> tuple:
     ax.plot([p[0] for p in fixed], [p[1] for p in fixed], color="#52514e", linestyle=":",
             marker="s", markersize=5, markerfacecolor="white", linewidth=1.2,
             label="fixed number of chunks (1-5)")
-    for name, (x, y), marker, size in (
+    for seed_name, (x, y), marker, size in (
             ("PPO seed 11", points["ppo"][0], "o", 7), ("PPO seed 22", points["ppo"][1], "o", 7),
             ("PPO seed 33", points["ppo"][2], "o", 7)):
         ax.plot(x, y, marker=marker, markersize=size, linestyle="none", markerfacecolor="white",
                 markeredgecolor="#0b0b0b", markeredgewidth=1.2,
-                label="PPO, each seed" if name.endswith("11") else None)
+                label="PPO, each seed" if seed_name.endswith("11") else None)
     for label, (x, y), marker, size, filled in (
             ("PPO, mean of 3 seeds", points["ppo_mean"], "*", 14, True),
-            ("hand-tuned rule (tuned on training split)", points["hyst"], "D", 8, False),
-            ("per-chunk rule (tuned on training split)", points["perk"], "P", 9, False),
-            ("SPRT (tuned on training split)", points["sprt"], "X", 9, True)):
+            (f"hand-tuned rule (tuned on {tuned_on})", points["hyst"], "D", 8, False),
+            (f"per-chunk rule (tuned on {tuned_on})", points["perk"], "P", 9, False),
+            (f"SPRT (tuned on {tuned_on})", points["sprt"], "X", 9, True)):
         ax.plot(x, y, marker=marker, markersize=size, linestyle="none",
                 markerfacecolor="#0b0b0b" if filled else "white", markeredgecolor="#0b0b0b",
                 markeredgewidth=1.3, label=label)
     ax.set_xlabel("Mean audio used per trial (s)")
     ax.set_ylabel("Balanced error rate, (FAR + FRR) / 2 (%)")
     ax.set_xlim(0.9, 5.1)
-    ax.set_ylim(0, 6)
+    ax.set_ylim(0, ylim)
     ax.grid(True, color="#d8d7d2", linewidth=0.6)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     ax.legend(fontsize=7, frameon=False, loc="upper right")
     fig.tight_layout()
-    paths = p9_common.save_figure(fig, "p9_tradeoff_librispeech")
+    paths = p9_common.save_figure(fig, name)
     plt.close(fig)
     return paths
 
