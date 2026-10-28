@@ -27,7 +27,8 @@ accuracy while using less audio.
 
 ## Status
 
-All eight phases complete.
+All eight phases complete, plus Phase 9 (standard metrics, an SPRT baseline
+and a VoxCeleb1-O evaluation; see [Phase 9](#phase-9-standard-metrics-sprt-and-voxceleb1-o)).
 
 1. Environment and encoder smoke test: the frozen ECAPA encoder loads, embeds,
    and reports 0 trainable parameters.
@@ -47,6 +48,10 @@ All eight phases complete.
    speakers, and analysis of the learned decision boundaries. Phase 7c then
    added a per-chunk hand-tuned baseline to remove a feature-count confound.
 8. Parameter, memory and compute accounting against the 1M parameter budget.
+9. Standard reporting metrics (EER, minDCF, DET, bootstrap intervals), a Wald
+   SPRT baseline, and evaluation on VoxCeleb1-O: the standard protocol, a
+   duration curve, a zero-shot transfer of every policy, and a recalibrated
+   transfer. Full write-up in `RESULTS_PHASE9.md`.
 
 ## Headline results
 
@@ -111,6 +116,44 @@ fitted by exhaustive grid search on the training data at the same resolution. It
 did not close the gap: 1.553 chunks against PPO's 1.161. The narrowing shape is
 reachable by hand; choosing it well is not.
 
+## Phase 9: standard metrics, SPRT and VoxCeleb1-O
+
+Phase 9 puts the project next to the speaker-verification literature and tests
+the Phase 7 claim against a stronger baseline and a harder corpus. Nothing from
+Phases 1-8 was changed or retrained. Full plain-language write-up, limitations
+and external sources: `RESULTS_PHASE9.md`; every table and figure:
+`results/phase9/`.
+
+**A stronger classical baseline.** Wald's sequential probability ratio test,
+fitted and tuned on the same LibriSpeech training split as every other method,
+reaches 99.35% balanced accuracy at 1.42 s on the held-out pool, against PPO's
+98.90% at 1.16 s. On the reward both were tuned for they tie (0.922 each).
+SPRT beats the hand-tuned rule on both accuracy and audio. So the Phase 7
+claim narrows: PPO uses about 18% less audio than SPRT for about 0.45 points
+less accuracy; it sits at a different point on the same trade-off.
+
+**VoxCeleb1-O, the encoder's home ground** (cleaned list, 37,611 trials, raw
+cosine):
+
+| | EER | minDCF (0.01) |
+|---|---|---|
+| PyTorch encoder, full utterance | 0.90% [0.64, 1.18] | 0.110 |
+| ONNX fp16 encoder shipped on the watch | 0.91% | 0.107 |
+| model card, published | 0.80% | not stated |
+| PyTorch, first 1 s / 2 s / 3 s of the test side | 7.71% / 2.48% / 1.54% | |
+
+The watch model equals PyTorch to three decimals on identical audio.
+
+**Zero-shot transfer fails for every method, and recalibration mostly fixes
+it.** With every parameter frozen from LibriSpeech, all methods over-reject on
+VoxCeleb because genuine scores sit about 0.18 lower (balanced accuracy 86%
+for PPO, 90% for the hand-tuned rule). PPO keeps its audio saving (23% less
+than the hand-tuned rule) but not its accuracy. One affine score map, fitted
+on a speaker-disjoint half of VoxCeleb from impostor scores alone and applied
+to every method, lifts all of them by 5 to 8 points; PPO then trails the
+hand-tuned rule by about 1.5 points while using 17% less audio. On VoxCeleb,
+PPO's advantage is less audio, not matched accuracy.
+
 ## How to run it
 
 Set up the environment. The project was developed on Windows with CPU-only
@@ -159,12 +202,39 @@ python -m src.p7c_perk_baseline   the per-chunk hand-tuned baseline
 python -m src.p8_params           parameter and compute accounting
 ```
 
+Phase 9, in order (VoxCeleb steps need the data below):
+
+```
+python -m src.p9_librispeech        metrics re-report on the held-out pool, about 25 min
+python -m src.p9_sprt               SPRT baseline, fit, tune, sweep, about 20 min
+python -m src.p9_voxceleb_check     VoxCeleb1-O data check, about 1 min
+python -m src.p9_voxceleb           standard protocol, about 2 h first run
+python -m src.p9_voxceleb_short     short-segment embeddings, about 3 h first run
+python -m src.p9_voxceleb_m5        duration and zero-shot sequential test, about 7 min
+python -m src.p9_voxceleb_m7        recalibrated transfer, about 3 min
+```
+
+Long runs cache their embeddings and resume after an interruption. VoxCeleb1
+is not included. Place the official test audio and trial lists as:
+
+```
+data/voxceleb1/test/wav/id10270/<video>/<utterance>.wav    (40 speakers, 4,874 files)
+data/voxceleb1/veri_test2.txt    cleaned list, 37,611 trials (official VoxCeleb1 page)
+data/voxceleb1/veri_test.txt     original list, 37,720 trials (optional)
+```
+
+OpenSLR's `voxceleb1_test_v2.txt` is the original list, not the cleaned one.
+
 Tests:
 
 ```
 python -m src.test_splits           the leak detectors actually fire, 5 checks
 python -m src.test_env              every reward path is correct, 36 checks
 python -m src.p7_eval --self-test   the collapse detector fires, 4 checks
+python -m src.test_p9_metrics       Phase 9 metrics against hand-worked cases, 29 checks
+python -m src.test_p9_sprt          SPRT formulas, Wald's guarantee, leakage, 19 checks
+python -m src.test_p9_voxceleb      VoxCeleb data, scoring, frozen methods, 22 checks
+python -m deploy.test_deploy        deployment exports and parity, 14 checks
 ```
 
 The three trained PPO policies are included, as `models/ppo_seed11.zip`,
@@ -205,14 +275,26 @@ src/
   p8_params.py           phase 8, parameter and compute accounting
   demo.py                the full policy comparison table
 
+  p9_common.py           phase 9 output folders, environment log, cache checks
+  p9_metrics.py          EER, minDCF, FRR at fixed FAR, DET, speaker bootstrap
+  p9_librispeech.py      phase 9 M1, LibriSpeech re-report
+  p9_sprt.py             phase 9 M2, the SPRT baseline
+  p9_voxceleb_check.py   phase 9 M3, VoxCeleb1-O data check
+  p9_voxceleb.py         phase 9 M4, standard protocol, PyTorch and ONNX fp16
+  p9_voxceleb_short.py   phase 9 M5, short-segment embeddings
+  p9_voxceleb_m5.py      phase 9 M5, duration curve and zero-shot transfer
+  p9_voxceleb_m7.py      phase 9 M7, recalibrated transfer
+
   test_splits.py         leak detectors, 5 checks
   test_env.py            reward paths and Gymnasium conformance, 36 checks
+  test_p9_*.py           phase 9 tests: metrics 29, SPRT 19, VoxCeleb 22
   p2_record.py           phase 2, personal recording. Unused, kept for reference.
 
 models/ppo_seed*.zip     the three trained PPO policies, one per seed
 data/*.json              speaker and utterance manifests, public LibriSpeech IDs
 results/tables/          every numeric result as CSV, plus all_tables.md
 results/figures/         the figures this README and the write-up use
+results/phase9/          every Phase 9 table, figure, run record and environment log
 ```
 
 `GUIDE.md` is a step-by-step walkthrough of every phase with expected runtimes

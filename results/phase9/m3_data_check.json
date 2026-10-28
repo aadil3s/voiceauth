@@ -36,7 +36,7 @@
     "distinct_files": 4715,
     "missing_files": 0
   },
-  "free_gb": 513.5,
+  "free_gb": 513.3,
   "checks": [
     {
       "check": "audio folder exists",
@@ -106,7 +106,7 @@
     {
       "check": "free space on F: at least 10 GB",
       "passed": true,
-      "detail": "514 GB free"
+      "detail": "513 GB free"
     }
   ],
   "all_passed": true

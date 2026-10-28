@@ -1,11 +1,117 @@
 # Phase 9 results
 
 Reporting metrics, an SPRT baseline, and a VoxCeleb1-O evaluation, added to the
-finished Phase 1-8 work. Written milestone by milestone; this file is completed
-in M6.
+finished Phase 1-8 work, 22 to 28 October 2026.
 
-Nothing from Phases 1-8 was changed. All Phase 9 code is in `src/p9_*.py`, its
-tests in `src/test_p9_*.py`, and every output in `results/phase9/`.
+Nothing from Phases 1-8 was changed, and neither the encoder nor the PPO
+policies were retrained. All Phase 9 code is in `src/p9_*.py`, its tests in
+`src/test_p9_*.py` (70 checks), and every output in `results/phase9/`. The
+summary comes first; the milestone sections after it hold the detail behind
+every number.
+
+## Summary
+
+### What was run, on what data
+
+| Step | Data | What |
+|---|---|---|
+| M1 | LibriSpeech held-out pool: 10 unseen enrolled speakers, 200 target and 3,000 impostor trials | standard metrics (EER, minDCF at P_target 0.01 and 0.05, FRR at fixed FAR, DET), 95% intervals by resampling speakers (1,000 resamples, seed 1346) |
+| M2 | same pool; tuned on the Phase 7 training split only | Wald's SPRT on 1-second chunk scores, alpha and beta chosen by the same reward as the hand-tuned rule |
+| M3-M4 | VoxCeleb1-O cleaned list, 40 speakers, 37,611 trials | data check; standard protocol, raw cosine, PyTorch and watch (ONNX fp16) encoders |
+| M5 | same, test side cut to 1-5 s; sequential test on the 27,536 trials with a test file of at least 5 s | duration curve; every policy frozen from LibriSpeech (zero-shot) |
+| M7 | VoxCeleb split into two speaker-disjoint halves of 20 | one score map fitted on one half, applied to every method, evaluated on the other (not the official protocol) |
+
+### The key numbers
+
+| Question | Answer |
+|---|---|
+| VoxCeleb1-O EER, full utterance, PyTorch / watch fp16 | 0.90% [0.64, 1.18] / 0.91% [0.65, 1.18] |
+| minDCF (P = 0.01 / 0.05), PyTorch | 0.110 / 0.069 |
+| VoxCeleb1-O EER at 1 s / 2 s / 3 s of test audio | 7.71% / 2.48% / 1.54% |
+| PPO against SPRT, LibriSpeech held-out | PPO 98.90 ± 0.25% at 1.16 s; SPRT 99.35% at 1.42 s; tied on reward (0.922) |
+| Does PPO's 22% saving over the hand-tuned rule carry to VoxCeleb? | The audio saving does (23% zero-shot, 17% recalibrated); matched accuracy does not (3.4-4.5 points behind zero-shot, about 1.5 recalibrated) |
+
+### Our VoxCeleb1-O number against the model card
+
+The model card reports 0.80% EER on the cleaned VoxCeleb1 test list with
+cosine scoring; we measure 0.90%. The card does not say whether scores were
+normalised, but SpeechBrain's own evaluation recipe for this model switches on
+s-norm score normalisation by default, and we, by design, use raw cosine. That
+is the most likely reason for the 0.1-point gap. It could not be confirmed here
+(s-norm needs VoxCeleb training audio as its cohort), and 0.80% lies inside our
+interval, so the two are statistically consistent.
+
+### Does SPRT close the gap to PPO?
+
+Yes, and more. On LibriSpeech, SPRT is more accurate than PPO (99.35% against
+98.90%, mostly fewer false accepts) and PPO is cheaper (1.16 s against 1.42 s).
+The paired intervals exclude 0 for both differences against two of the three
+PPO seeds. On the reward both were tuned for, they are level. SPRT also beats
+the hand-tuned rule on both accuracy and audio, so it is the strongest
+classical baseline in the project. Neither SPRT nor PPO dominates: they are two
+points on one accuracy-against-audio trade-off. On VoxCeleb, SPRT stays 1.1 to
+2.4 points more accurate than PPO in every condition, at 0.17 to 0.51 s more
+audio.
+
+### Does the efficiency result transfer from LibriSpeech to VoxCeleb?
+
+Partly. PPO still uses noticeably less audio than the hand-tuned rule on
+VoxCeleb (23% zero-shot, 17% after recalibration), so it still learned to
+decide early. It no longer does so at matched accuracy: zero-shot it is 3.4 to
+4.5 points behind, and after recalibration about 1.5 behind, every interval
+excluding 0. The main cause of the zero-shot failure is shared by every
+method: VoxCeleb genuine scores sit about 0.18 lower, so all LibriSpeech
+thresholds over-reject. One score map fitted on impostor scores alone recovers
+5 to 8 points for every method. The methods with the most freedom to fit
+LibriSpeech (PPO, SPRT) transfer worst; the simple per-chunk rule transfers
+best.
+
+The fair statement for the thesis: on LibriSpeech, PPO matches the hand-tuned
+rule's accuracy with 22% less audio, and sits beside SPRT on the same
+trade-off; on VoxCeleb, PPO keeps a 17-23% audio saving but gives up 1.5 to 4.5
+points of accuracy.
+
+### Limitations
+
+* **SPRT's independence assumption fails.** Chunk scores from one utterance
+  are correlated (0.36 genuine, 0.43 impostor), so Wald's error guarantee does
+  not hold: measured error rates ran up to 7 times the nominal ones. alpha and
+  beta are tuning knobs here, not guarantees.
+* **Single enrolment against a template.** VoxCeleb1-O enrols from one
+  utterance per trial; the LibriSpeech pipeline used a template averaged over
+  10 five-second embeddings. The two sets of numbers are not directly
+  comparable, and this difference is part of why VoxCeleb scores are lower.
+* **Low-FAR and low-FRR figures are unreliable where errors are few.** On
+  LibriSpeech every FRR rests on 0 or 1 false reject of 200 and is flagged; on
+  VoxCeleb most frozen-method FARs rest on fewer than 30 false accepts and are
+  flagged. Every such figure carries its count.
+* **In-domain against cross-domain.** The encoder was trained on VoxCeleb, so
+  VoxCeleb1-O is its home ground and the in-domain check; every LibriSpeech
+  result is, for the encoder, cross-domain.
+* **LibriSpeech is near a ceiling at 3 s or more.** With 10 held-out speakers
+  the trial set cannot separate the stronger systems; intervals are wide
+  because they rest on 10 speakers.
+* **Sequential VoxCeleb results use 73% of the trials** (test file at least
+  5 s), because the policies were built for five 1-second chunks.
+* **M7 is not the official protocol.** It uses half the speakers for
+  calibration, and a deployed system would not have labelled VoxCeleb data;
+  the impostor-only map is the realistic version.
+* **Chunk scores are weaker than one embedding of the same audio** (2.20%
+  against 1.54% EER at 3 s on VoxCeleb), a limit on every sequential method
+  in this design.
+
+### Numbers from outside this repository
+
+Every figure below is quoted, not computed here. Check each before citing.
+
+| Number or fact | Source |
+|---|---|
+| EER 0.80% on "Voxceleb1-test set(Cleaned)", release 05-03-21; "trained on Voxceleb 1+ Voxceleb2 training data"; "cosine distance between speaker embeddings"; trained with SpeechBrain (aa018540) | SpeechBrain model card, https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb, accessed 27 October 2026 |
+| SpeechBrain's verification recipe for this model uses `score_norm: s-norm`, `cohort_size: 20000`, and the cleaned list `veri_test2.txt` | `recipes/VoxCeleb/SpeakerRec/hparams/verification_ecapa.yaml`, SpeechBrain GitHub, develop branch, accessed 28 October 2026 |
+| Cleaned VoxCeleb1 list: 37,611 trials (18,802 target, 18,809 non-target); original: 37,720 (18,860 / 18,860) | PRD section 6.1 and the PaddleSpeech VoxCeleb documentation; both confirmed by counting the files themselves (M3) |
+| The cleaned list is `meta/veri_test2.txt` on the official VoxCeleb1 page | https://www.robots.ox.ac.uk/~vgg/data/voxceleb/vox1.html |
+| OpenSLR SLR49 `voxceleb1_test_v2.txt` is labelled "the new version of VoxCeleb1"; it is the original 37,720-trial list | https://www.openslr.org/49/, and M3 (the file has 37,720 trials and the cleaned list is a strict subset of it) |
+| The encoder's 7,205 training speakers (1,211 VoxCeleb1 and 5,994 VoxCeleb2) exclude all 40 test speakers | the model's own `label_encoder.txt`, checked in M4 and in `test_p9_voxceleb` |
 
 ---
 
@@ -196,9 +302,9 @@ tune.
 | 2 to 5 | 0.542 to 0.553 | 0.108 to 0.120 | 0.076 to 0.080 | 0.090 to 0.091 |
 | all chunks pooled | 0.533 | 0.119 | 0.078 | 0.090 |
 
-The first chunk of a genuine utterance scores lower than the rest (probably
-because speech starts a moment into the recording, so chunk 1 holds less of
-it; this was not checked directly).
+The first chunk of a genuine utterance scores lower than the rest. Why is
+unknown: the obvious explanation, leading silence, was tested in Phase 4 and
+rejected (chunk 1 is on average the loudest chunk).
 That shift is real (ANOVA p = 6e-26 for genuine scores), so two models were
 fitted: one pair of bell curves for all chunks ("pooled"), and a separate pair
 per chunk position ("per chunk index").
