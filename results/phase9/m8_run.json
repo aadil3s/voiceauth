@@ -1,0 +1,46 @@
+{
+  "sigma_within_utterance": 0.08403893560171127,
+  "z_grid": [
+    0.0,
+    5.0,
+    26
+  ],
+  "confidence_rule_reward_tuned": {
+    "threshold": 0.25650879740715027,
+    "z": 1.2000000000000002,
+    "train_reward": 0.891705357142857,
+    "train_mean_chunks": 1.3303472222222221
+  },
+  "ppo_train_mean_chunks_per_seed": [
+    1.1465277777777778,
+    1.105138888888889,
+    1.1259722222222222
+  ],
+  "audio_budget_chunks": 1.1258796296296296,
+  "matched": {
+    "hand-tuned rule, matched to PPO audio": {
+      "p1": 0.21241417527198792,
+      "p2": 0.3006034195423126,
+      "train_balanced_accuracy": 0.9713928571428572,
+      "train_mean_chunks": 1.1202777777777777
+    },
+    "confidence-interval rule, matched to PPO audio": {
+      "p1": 0.3006034195423126,
+      "p2": 1.0,
+      "train_balanced_accuracy": 0.9760714285714285,
+      "train_mean_chunks": 1.117013888888889
+    },
+    "SPRT, matched to PPO audio": {
+      "p1": 0.007099327371904443,
+      "p2": 0.05957905408742416,
+      "train_balanced_accuracy": 0.9765,
+      "train_mean_chunks": 1.1152083333333334
+    }
+  },
+  "matched_selection": "highest training balanced accuracy with training mean audio <= PPO's",
+  "recalibration_map": {
+    "a": 1.0910975933074951,
+    "b": 0.06523871421813965
+  },
+  "minutes": 6.546449058333337
+}

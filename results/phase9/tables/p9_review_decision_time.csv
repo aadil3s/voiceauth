@@ -1,0 +1,61 @@
+trial_set,system,attempts,n,mean_s,median_s,p95_s,max_s,share_decided_at_1s_pct
+LibriSpeech held-out,PPO seed 11,genuine,200,1.075,1.0,2.0,2.0,92.5
+LibriSpeech held-out,PPO seed 11,impostor,3000,1.196,1.0,2.0,4.0,85.03333333333333
+LibriSpeech held-out,PPO seed 22,genuine,200,1.04,1.0,1.0,2.0,96.0
+LibriSpeech held-out,PPO seed 22,impostor,3000,1.1366666666666667,1.0,2.0,3.0,88.23333333333333
+LibriSpeech held-out,PPO seed 33,genuine,200,1.075,1.0,2.0,2.0,92.5
+LibriSpeech held-out,PPO seed 33,impostor,3000,1.17,1.0,2.0,4.0,86.43333333333332
+LibriSpeech held-out,hand-tuned rule (reward-tuned),genuine,200,1.09,1.0,2.0,3.0,91.5
+LibriSpeech held-out,hand-tuned rule (reward-tuned),impostor,3000,1.5236666666666667,1.0,5.0,5.0,80.2
+LibriSpeech held-out,per-chunk rule (reward-tuned),genuine,200,1.09,1.0,2.0,3.0,91.5
+LibriSpeech held-out,per-chunk rule (reward-tuned),impostor,3000,1.5836666666666666,1.0,4.0,5.0,65.13333333333333
+LibriSpeech held-out,SPRT (reward-tuned),genuine,200,1.175,1.0,2.0,3.0,83.0
+LibriSpeech held-out,SPRT (reward-tuned),impostor,3000,1.4376666666666666,1.0,3.0,5.0,69.6
+LibriSpeech held-out,confidence-interval rule (reward-tuned),genuine,200,1.125,1.0,2.0,2.0,87.5
+LibriSpeech held-out,confidence-interval rule (reward-tuned),impostor,3000,1.461,1.0,4.0,5.0,76.63333333333333
+LibriSpeech held-out,"hand-tuned rule, matched to PPO audio",genuine,200,1.02,1.0,1.0,2.0,98.0
+LibriSpeech held-out,"hand-tuned rule, matched to PPO audio",impostor,3000,1.168,1.0,2.0,5.0,91.46666666666667
+LibriSpeech held-out,"confidence-interval rule, matched to PPO audio",genuine,200,1.16,1.0,2.0,3.0,84.5
+LibriSpeech held-out,"confidence-interval rule, matched to PPO audio",impostor,3000,1.173,1.0,2.0,5.0,89.66666666666666
+LibriSpeech held-out,"SPRT, matched to PPO audio",genuine,200,1.165,1.0,2.0,3.0,84.0
+LibriSpeech held-out,"SPRT, matched to PPO audio",impostor,3000,1.1613333333333333,1.0,2.0,5.0,89.3
+VoxCeleb1-O zero-shot,PPO seed 11,genuine,13796,1.5313859089591186,1.0,3.0,4.0,62.90229051899101
+VoxCeleb1-O zero-shot,PPO seed 11,impostor,13740,1.024745269286754,1.0,1.0,4.0,97.79475982532752
+VoxCeleb1-O zero-shot,PPO seed 22,genuine,13796,1.3588721368512613,1.0,3.0,3.0,71.2670339228762
+VoxCeleb1-O zero-shot,PPO seed 22,impostor,13740,1.0172489082969431,1.0,1.0,3.0,98.36244541484717
+VoxCeleb1-O zero-shot,PPO seed 33,genuine,13796,1.5108727167294869,1.0,3.0,4.0,63.85184111336619
+VoxCeleb1-O zero-shot,PPO seed 33,impostor,13740,1.0208151382823871,1.0,1.0,4.0,98.11499272197962
+VoxCeleb1-O zero-shot,hand-tuned rule (reward-tuned),genuine,13796,2.1675123224122936,1.0,5.0,5.0,58.64743403885184
+VoxCeleb1-O zero-shot,hand-tuned rule (reward-tuned),impostor,13740,1.0605531295487627,1.0,1.0,5.0,96.64483260553129
+VoxCeleb1-O zero-shot,per-chunk rule (reward-tuned),genuine,13796,2.0179762249927515,1.0,4.0,5.0,53.167584807190494
+VoxCeleb1-O zero-shot,per-chunk rule (reward-tuned),impostor,13740,1.1043668122270742,1.0,2.0,5.0,91.74672489082968
+VoxCeleb1-O zero-shot,SPRT (reward-tuned),genuine,13796,2.1388083502464483,2.0,5.0,5.0,42.497825456654105
+VoxCeleb1-O zero-shot,SPRT (reward-tuned),impostor,13740,1.0732896652110626,1.0,2.0,5.0,93.42066957787482
+VoxCeleb1-O zero-shot,confidence-interval rule (reward-tuned),genuine,13796,2.0532763119744852,1.0,5.0,5.0,53.70397216584517
+VoxCeleb1-O zero-shot,confidence-interval rule (reward-tuned),impostor,13740,1.0609898107714701,1.0,1.0,5.0,95.54585152838429
+VoxCeleb1-O zero-shot,"hand-tuned rule, matched to PPO audio",genuine,13796,1.4233835894462163,1.0,4.0,5.0,78.34154827486228
+VoxCeleb1-O zero-shot,"hand-tuned rule, matched to PPO audio",impostor,13740,1.0125909752547306,1.0,1.0,5.0,99.05385735080058
+VoxCeleb1-O zero-shot,"confidence-interval rule, matched to PPO audio",genuine,13796,1.976804870977095,1.0,5.0,5.0,56.35691504783995
+VoxCeleb1-O zero-shot,"confidence-interval rule, matched to PPO audio",impostor,13740,1.012227074235808,1.0,1.0,5.0,99.04657933042212
+VoxCeleb1-O zero-shot,"SPRT, matched to PPO audio",genuine,13796,1.7729776746883155,1.0,4.0,5.0,54.59553493766309
+VoxCeleb1-O zero-shot,"SPRT, matched to PPO audio",impostor,13740,1.0129548762736535,1.0,1.0,5.0,98.9155749636099
+VoxCeleb1-O recalibrated (eval half),PPO seed 11,genuine,6479,1.2778206513350825,1.0,3.0,4.0,78.74672017286618
+VoxCeleb1-O recalibrated (eval half),PPO seed 11,impostor,3101,1.1099645275717511,1.0,2.0,4.0,90.873911641406
+VoxCeleb1-O recalibrated (eval half),PPO seed 22,genuine,6479,1.1898441117456398,1.0,2.0,3.0,83.79379533878685
+VoxCeleb1-O recalibrated (eval half),PPO seed 22,impostor,3101,1.0796517252499194,1.0,2.0,3.0,92.87326668816512
+VoxCeleb1-O recalibrated (eval half),PPO seed 33,genuine,6479,1.2736533415650564,1.0,3.0,4.0,79.13258218860936
+VoxCeleb1-O recalibrated (eval half),PPO seed 33,impostor,3101,1.09190583682683,1.0,2.0,4.0,92.06707513705257
+VoxCeleb1-O recalibrated (eval half),hand-tuned rule (reward-tuned),genuine,6479,1.5206050316406854,1.0,5.0,5.0,76.66306528785306
+VoxCeleb1-O recalibrated (eval half),hand-tuned rule (reward-tuned),impostor,3101,1.2847468558529507,1.0,3.0,5.0,87.1009351821993
+VoxCeleb1-O recalibrated (eval half),per-chunk rule (reward-tuned),genuine,6479,1.4658126254051551,1.0,4.0,5.0,74.57941040283994
+VoxCeleb1-O recalibrated (eval half),per-chunk rule (reward-tuned),impostor,3101,1.380199935504676,1.0,3.0,5.0,74.13737504030958
+VoxCeleb1-O recalibrated (eval half),SPRT (reward-tuned),genuine,6479,1.5916036425374287,1.0,4.0,5.0,64.17657045840407
+VoxCeleb1-O recalibrated (eval half),SPRT (reward-tuned),impostor,3101,1.2708803611738149,1.0,2.0,5.0,77.74911318929377
+VoxCeleb1-O recalibrated (eval half),confidence-interval rule (reward-tuned),genuine,6479,1.4929773113134743,1.0,4.0,5.0,72.63466584349436
+VoxCeleb1-O recalibrated (eval half),confidence-interval rule (reward-tuned),impostor,3101,1.2592712028377944,1.0,3.0,5.0,83.90841663979361
+VoxCeleb1-O recalibrated (eval half),"hand-tuned rule, matched to PPO audio",genuine,6479,1.1915419046149096,1.0,2.0,5.0,87.97653958944281
+VoxCeleb1-O recalibrated (eval half),"hand-tuned rule, matched to PPO audio",impostor,3101,1.0825540148339245,1.0,2.0,5.0,94.80812641083521
+VoxCeleb1-O recalibrated (eval half),"confidence-interval rule, matched to PPO audio",genuine,6479,1.5511653032875443,1.0,4.0,5.0,70.65905232288934
+VoxCeleb1-O recalibrated (eval half),"confidence-interval rule, matched to PPO audio",impostor,3101,1.073524669461464,1.0,2.0,5.0,94.67913576265721
+VoxCeleb1-O recalibrated (eval half),"SPRT, matched to PPO audio",genuine,6479,1.4570149714462108,1.0,3.0,5.0,69.30081802747338
+VoxCeleb1-O recalibrated (eval half),"SPRT, matched to PPO audio",impostor,3101,1.073847146081909,1.0,2.0,5.0,94.19542083198968

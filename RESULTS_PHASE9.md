@@ -832,3 +832,133 @@ times PPO's audio.
 intervals are wider than in M5. The map is fitted on VoxCeleb speakers, which
 a deployed system would not have; the primary map's impostor-only
 requirement is the realistic version. PPO was not retrained, by design.
+
+---
+
+## M8: experiments suggested by the literature review (5 November 2026)
+
+```
+python -m src.p9_review_experiments     about 7 min, cached scores only
+```
+
+The literature review (`Adaptive-Length Voice Authentication on Smartwatches`)
+predicts the question reviewers will ask most: why a learned policy, when a
+simple confidence rule or SPRT might do as well? It asks for three things,
+all run here without retraining anything. Every rule is tuned on the
+LibriSpeech training split only; PPO is loaded from disk. Each is evaluated on
+three trial sets: the LibriSpeech held-out pool, VoxCeleb1-O zero-shot (M5),
+and VoxCeleb1-O recalibrated (M7 evaluation half).
+
+### 1. A confidence-interval stopping rule (after Vogt and Sridharan, 2009)
+
+After k chunks with running mean m, the rule accepts if m - z·σ/√k ≥ t,
+rejects if m + z·σ/√k ≤ t, and otherwise listens on; at chunk 5 it accepts
+if m ≥ t. σ = 0.084 is the within-utterance spread of chunk scores, measured
+once on the training split. (The spread observed within the attempt cannot be
+used: after one chunk it is 0, and the rule would always stop.) The band
+narrows as 1/√k, the way a confidence interval does. Two tuned numbers:
+t = 0.257, z = 1.20, chosen from a 26 x 26 grid by the same reward as every
+other method. A test checks the fast version against the shared harness.
+
+| Trial set | Confidence rule | PPO, mean of 3 seeds | Hand-tuned rule |
+|---|---|---|---|
+| LibriSpeech held-out | 98.95% at 1.44 s | 98.90% at 1.16 s | 98.67% at 1.50 s |
+| VoxCeleb1-O zero-shot | 89.80% at 1.56 s | 86.14% at 1.24 s | 89.99% at 1.62 s |
+| VoxCeleb1-O recalibrated | 96.71% at 1.42 s | 94.95% at 1.20 s | 96.52% at 1.44 s |
+
+On LibriSpeech the confidence rule matches PPO's accuracy (paired differences
+-0.15 to +0.33 points; two of three intervals include 0) and uses 0.25 to
+0.31 s more audio. On VoxCeleb it is 3.2 to 4.4 points more accurate than PPO
+zero-shot and 1.6 to 1.9 points after recalibration, again with more audio.
+Its behaviour is close to the hand-tuned rule's in every setting.
+
+### 2. Matched audio
+
+Each rule family was re-tuned on the training split to use **no more audio
+than PPO uses on the training split** (1.126 s, the mean of the three seeds),
+choosing the most accurate configuration within that budget.
+
+**LibriSpeech held-out pool** (paired differences against each PPO seed):
+
+| Rule, matched to PPO's audio | Bal. acc. | Mean audio | Minus PPO, accuracy |
+|---|---|---|---|
+| PPO, mean of 3 seeds | 98.90% | 1.161 s | — |
+| hand-tuned rule | 98.17% | 1.159 s | -0.45 to -0.93 pp, every interval below 0 |
+| SPRT | 99.22% | 1.162 s | +0.12 to +0.60 pp, every interval includes 0 |
+| confidence-interval rule | 99.42% | 1.172 s | +0.32 to +0.80 pp, one interval of three above 0 |
+
+The matched rules each make 1 false reject out of 200 (PPO makes none).
+The matched SPRT and confidence rule make fewer false accepts than PPO
+(1.07% and 0.67% against 2.20%); the matched hand-tuned rule makes more
+(3.17%).
+
+**VoxCeleb1-O.** A budget fixed on LibriSpeech does not transfer as a
+budget: zero-shot, the matched SPRT and confidence rule use 0.12 to 0.31 s
+*more* audio than PPO and are 1.2 to 4.1 points *less* accurate; the matched
+hand-tuned rule uses about the same audio as PPO and is 0.9 to 2.0 points
+more accurate. After recalibration the matched hand-tuned rule ties PPO
+(every interval includes 0), and the matched SPRT and confidence rule are
+0.5 to 1.4 points less accurate with more audio.
+
+### 3. Decision time by class
+
+`tables/p9_review_decision_time.csv` gives the mean, median, 95th percentile
+and maximum seconds for genuine and impostor attempts separately. The median
+is 1 s for almost every method everywhere. The tails differ:
+
+| 95th-percentile audio | LibriSpeech genuine | LibriSpeech impostor | VoxCeleb genuine | VoxCeleb impostor |
+|---|---|---|---|---|
+| PPO (seeds 11 / 22 / 33) | 2 / 1 / 2 s | 2 s | 3 s | 1 s |
+| hand-tuned rule | 2 s | 5 s | 5 s | 1 s |
+| per-chunk rule | 2 s | 4 s | 4 s | 2 s |
+| SPRT | 2 s | 3 s | 5 s | 2 s |
+| confidence-interval rule | 2 s | 4 s | 5 s | 1 s |
+
+PPO never listens to the fifth chunk on LibriSpeech or VoxCeleb (M5), so its
+longest attempt is 4 s and 95% of attempts end within 3 s. The rules'
+95th percentiles reach 4 s (per-chunk rule) or the full 5 s (hand-tuned,
+SPRT, confidence rule) for at least one class of attempt. On VoxCeleb all methods
+spend their extra time on genuine speakers (whose scores dropped) and decide
+impostors at once.
+
+### What these numbers mean
+
+**The reviewers' question has a clear answer, and it narrows the claim
+again.** At the same audio, on LibriSpeech, PPO beats the three-constant
+hand-tuned rule (by 0.5 to 0.9 points, every interval excluding 0), but a
+classical rule with a principled stopping band, SPRT or the confidence
+interval rule, re-tuned to the same budget, is at least as accurate as PPO
+(0.1 to 0.8 points higher, not significant in most comparisons). So PPO's
+LibriSpeech saving over the hand-tuned rule is real, but it is a saving any
+well-shaped sequential rule can also achieve once it is tuned to that
+budget. The learned policy does not find something a two-parameter classical
+rule cannot.
+
+**Where PPO is genuinely different is the tail.** It almost never makes a
+user wait: 95% of its decisions take at most 2 s on LibriSpeech and 3 s on
+VoxCeleb, and none takes 5 s. The classical rules all send some attempts to
+the full 5 s, and three of the four send at least 5% of one class there. For a wearable, where a long wait is what a user notices, that is
+a usable property, though it comes from the reward and training, not from
+anything a rule could not be tuned to do.
+
+**Transfer favours simple rules.** Budgets and thresholds chosen on
+LibriSpeech move unpredictably on VoxCeleb; the simplest rule (hand-tuned)
+transferred best, consistent with M5.
+
+**The claim, as it should now be stated.** A learned stopping policy over a
+frozen encoder achieves the audio savings that sequential decision rules
+offer, with a shorter worst case; tuned classical sequential rules (SPRT, a
+confidence-interval rule) match its accuracy at the same audio
+in-distribution. The contribution is the evaluation (standard metrics,
+matched-audio comparison, corpus shift, on-watch deployment), not a learned
+policy that outperforms classical sequential testing.
+
+### Outputs
+
+| File | Contents |
+|---|---|
+| `tables/p9_review_operating_points.*` | every method on the three trial sets: accuracy, FAR, FRR with counts and reliability, mean audio, reward |
+| `tables/p9_review_paired_differences.*` | confidence rule and the three matched rules, each minus each PPO seed, 95% paired intervals |
+| `tables/p9_review_decision_time.*` | mean, median, 95th percentile and maximum audio, genuine and impostor separately |
+| `tables/p9_review_training_grid.csv` | all 1,702 rule configurations on the training split (reward, accuracy, audio) |
+| `m8_run.json` | σ, tuned parameters, PPO's training audio, the budget, matched selections |

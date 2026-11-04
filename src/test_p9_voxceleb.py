@@ -107,6 +107,20 @@ def main() -> int:
         check(f"vectorised hand-tuned rule equals the harness: {name}",
               np.array_equal(a, e["accepted"]) and np.array_equal(k, e["chunks"]))
 
+    print("\nM8 confidence-interval rule")
+    from . import p9_review_experiments as m8
+    cs = rng.uniform(-0.2, 0.8, (2000, 5)).astype(np.float32)
+    pool = p6_env.EpisodePool(cs, np.arange(len(cs)) % 2 == 0, np.zeros(len(cs), int))
+    for t_, z_ in ((0.25, 1.2), (0.3, 0.0), (0.2, 5.0)):
+        rule = m8.ConfidenceRule(t_, z_, 0.084)
+        e = policies.run_episodes(rule, scores, split, pool)
+        a, k = m8.confidence_vec(m8.running_means(cs), t_, z_, 0.084)
+        check(f"vectorised confidence rule equals the harness (t {t_}, z {z_})",
+              np.array_equal(a, e["accepted"]) and np.array_equal(k, e["chunks"]))
+    a, k = m8.confidence_vec(m8.running_means(cs), 0.3, 0.0, 0.084)
+    check("z = 0 decides every trial at chunk 1 by the threshold",
+          bool((k == 1).all()) and np.array_equal(a, cs[:, 0] >= 0.3))
+
     print("\nM7 recalibration")
     spk = sorted(cleaned.enrol_speaker.unique())
     a1, b1 = m7.speaker_halves(spk)
