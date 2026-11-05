@@ -5,7 +5,7 @@ finished Phase 1-8 work, 22 October to 5 November 2026.
 
 Nothing from Phases 1-8 was changed, and neither the encoder nor the PPO
 policies were retrained. All Phase 9 code is in `src/p9_*.py`, its tests in
-`src/test_p9_*.py` (74 checks), and every output in `results/phase9/`. The
+`src/test_p9_*.py` (77 checks), and every output in `results/phase9/`. The
 summary comes first; the milestone sections after it hold the detail behind
 every number.
 
@@ -21,6 +21,7 @@ every number.
 | M5 | same, test side cut to 1-5 s; sequential test on the 27,536 trials with a test file of at least 5 s | duration curve; every policy frozen from LibriSpeech (zero-shot) |
 | M7 | VoxCeleb split into two speaker-disjoint halves of 20 | one score map fitted on one half, applied to every method, evaluated on the other (not the official protocol) |
 | M8 | LibriSpeech, VoxCeleb zero-shot and recalibrated | experiments the literature review asks for: a confidence-interval stopping rule, every rule re-tuned to PPO's audio, decision time per class |
+| M9 | same three trial sets | every classical rule capped at three chunks, reward-tuned and matched to PPO's audio |
 
 ### The key numbers
 
@@ -32,6 +33,7 @@ every number.
 | PPO against SPRT, LibriSpeech held-out | PPO 98.90 ± 0.25% at 1.16 s; SPRT 99.35% at 1.42 s; tied on reward (0.922) |
 | Does PPO's 22% saving over the hand-tuned rule carry to VoxCeleb? | The audio saving does (23% zero-shot, 17% recalibrated); matched accuracy does not (3.4-4.5 points behind zero-shot, about 1.5 recalibrated) |
 | At the same audio as PPO, LibriSpeech (M8) | PPO 98.90%; SPRT 99.22%, confidence-interval rule 99.42% (not significantly different); hand-tuned rule 98.17% (significantly lower) |
+| Capped at 3 chunks and at PPO's audio, LibriSpeech (M9) | hand-tuned 99.00%, SPRT 99.05%, confidence rule 99.63%, all waiting at most 3 s against PPO's 3-4 s |
 
 ### Our VoxCeleb1-O number against the model card
 
@@ -74,7 +76,9 @@ trade-off; on VoxCeleb, PPO keeps a 17-23% audio saving but gives up 1.5 to 4.5
 points of accuracy. M8 adds that classical sequential rules (SPRT, a
 confidence-interval rule) re-tuned to PPO's audio match its accuracy on
 LibriSpeech, so the saving comes from sequential stopping rather than from
-learning; PPO's distinctive property is a shorter worst-case wait (never 5 s).
+learning. M9 then shows that a classical rule capped at three chunks matches
+PPO's short worst-case wait too, at the same or better accuracy, so PPO has no
+remaining advantage over classical sequential rules in this system.
 
 ### Limitations
 
@@ -967,3 +971,107 @@ policy that outperforms classical sequential testing.
 | `tables/p9_review_decision_time.*` | mean, median, 95th percentile and maximum audio, genuine and impostor separately |
 | `tables/p9_review_training_grid.csv` | all 1,702 rule configurations on the training split (reward, accuracy, audio) |
 | `m8_run.json` | σ, tuned parameters, PPO's training audio, the budget, matched selections |
+
+---
+
+## M9: classical rules capped at three chunks (5 November 2026)
+
+```
+python -m src.p9_capped_rules     about 3 min, cached scores only
+```
+
+M8 left PPO one distinctive property: a short worst case. It never used the
+fifth chunk, while every classical rule sent some attempts to 5 s. The draft's
+discussion suggested a classical rule could get the same property by being
+capped at three chunks. This tests that.
+
+**Set-up.** The hand-tuned rule, SPRT and the confidence-interval rule are each
+capped at 3 chunks: if a rule has not decided by chunk 3, it must decide
+there by its own final rule (hand-tuned: a 3-chunk threshold, 0.277, tuned on
+the training split the way Phase 7 tuned its 5-chunk threshold; SPRT: the sign
+of the summed log-likelihood ratio; confidence rule: running mean against its
+threshold). The cap lives inside each rule; the environment is unchanged. Each
+capped rule is tuned on the LibriSpeech training split twice, as in M8: by the
+reward, and as the most accurate configuration within PPO's training audio
+(1.126 s). Nothing is retrained. Tests confirm the fast versions match the
+harness and that no capped rule ever passes chunk 3.
+
+### Worst-case wait
+
+| Longest attempt | LibriSpeech | VoxCeleb zero-shot | VoxCeleb recalibrated |
+|---|---|---|---|
+| PPO (seeds 11 / 22 / 33) | 4 / 3 / 4 s | 4 / 3 / 4 s | 4 / 3 / 4 s |
+| every capped rule | 3 s | 3 s | 3 s |
+
+The capped rules now wait no longer than PPO; two of the three PPO seeds wait
+longer than any of them.
+
+### LibriSpeech held-out pool, matched to PPO's audio
+
+| Capped at 3, matched to PPO's audio | Bal. acc. | Mean audio | Minus PPO (3 seeds), accuracy |
+|---|---|---|---|
+| PPO, mean of 3 seeds | 98.90% | 1.161 s | — |
+| hand-tuned rule | 99.00% | 1.173 s | -0.10 to +0.38 pp, all intervals include 0 |
+| SPRT | 99.05% | 1.159 s | -0.05 to +0.43 pp, 1 of 3 intervals above 0 |
+| confidence-interval rule | 99.63% | 1.171 s | +0.53 to +1.02 pp, 2 of 3 intervals above 0 |
+
+Reward-tuned versions use more audio (1.33 to 1.57 s) at 98.57 to 99.12%.
+
+### VoxCeleb1-O
+
+* **Reward-tuned capped rules** are more accurate than PPO, zero-shot (87.21 to
+  89.20% against 86.14%; +0.6 to +3.8 points, every interval above 0) and
+  recalibrated (96.06 to 96.46% against 94.95%; +0.9 to +1.7 points), using
+  0.11 to 0.28 s more audio.
+* **The capped SPRT matched to PPO's audio** behaves almost exactly like PPO:
+  zero-shot 85.74% at 1.262 s against PPO's 86.14% at 1.244 s (differences
+  -0.88 to +0.30 points, mixed by seed); recalibrated 94.85% at 1.212 s
+  against 94.95% at 1.197 s (-0.30 to +0.05 points, two of three intervals
+  include 0).
+* **The capped confidence rule matched to PPO's audio** breaks under the
+  shift (75.40% zero-shot, 90.46% recalibrated): to fit the audio budget on
+  LibriSpeech it chose a high threshold (0.345) and a wide band, and on
+  VoxCeleb's lower genuine scores that rejects about half of all genuine
+  attempts zero-shot. The matched capped hand-tuned rule is 0.5 to 1.9 points
+  below PPO under transfer.
+
+### What these numbers mean
+
+**PPO's last distinctive property is reproduced by a classical rule.** Capped
+at three chunks, every classical rule waits no longer than PPO (3 s against
+PPO's 3-4 s), and at PPO's audio budget on LibriSpeech each is at least as
+accurate (99.00 to 99.63% against 98.90%). A capped SPRT matched to PPO's
+audio is close to PPO in every setting tested, including under the corpus
+shift. So in this system the learned policy does not buy anything a
+two-parameter classical sequential rule cannot match: not the audio saving
+(M8), not accuracy at that saving (M8), and not the short worst-case wait
+(M9).
+
+**What remains true about PPO.** It learned, without being told, the stopping
+structure the classical rules encode by hand (Phase 7: the narrowing band), and it
+reaches classical performance from reward alone. That is a reasonable result
+for the method, but it is not an advantage over the classical baselines.
+
+**Caution on the budget-matched rules under shift.** Configurations chosen to
+squeeze into a LibriSpeech audio budget can be fragile when the score scale
+moves (the capped confidence rule loses half its genuine users zero-shot).
+The reward-tuned versions are the robust ones; budget matching is a fair
+in-distribution comparison, not a deployment recipe.
+
+**The claim, final form.** On LibriSpeech, a small PPO stopping policy over a
+frozen encoder matches a tuned threshold rule's accuracy with 22% less audio.
+Classical sequential rules (SPRT, a confidence-interval rule, even the
+threshold rule itself) tuned to the same audio budget and capped at three
+chunks match its accuracy and its worst-case wait, so every benefit observed
+comes from sequential stopping, not from learning. Across a corpus shift,
+calibration, not the stopping rule, decides accuracy.
+
+### Outputs
+
+| File | Contents |
+|---|---|
+| `tables/p9_capped_operating_points.*` | PPO and the six capped rules on the three trial sets |
+| `tables/p9_capped_paired_differences.*` | each capped rule minus each PPO seed, 95% paired intervals |
+| `tables/p9_capped_decision_time.*` | mean, median, 95th percentile and maximum audio, by class |
+| `tables/p9_capped_training_grid.csv` | every capped configuration on the training split |
+| `m9_run.json` | the 3-chunk threshold, σ, budget and chosen parameters |

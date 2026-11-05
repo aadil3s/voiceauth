@@ -1,0 +1,62 @@
+{
+  "cap_chunks": 3,
+  "final_threshold_3_chunks": 0.27716562151908875,
+  "sigma": 0.08403893560171127,
+  "ppo_train_mean_chunks_per_seed": [
+    1.1465277777777778,
+    1.105138888888889,
+    1.1259722222222222
+  ],
+  "audio_budget_chunks": 1.1258796296296296,
+  "chosen": {
+    "hand-tuned rule, capped at 3 (reward-tuned)": {
+      "family": "hand-tuned rule",
+      "p1": 0.12422487139701843,
+      "p2": 0.344698041677475,
+      "train_reward": 0.8960785714285713,
+      "train_balanced_accuracy": 0.9857857142857143,
+      "train_mean_chunks": 1.4716666666666667
+    },
+    "hand-tuned rule, capped at 3, matched to PPO audio": {
+      "family": "hand-tuned rule",
+      "p1": 0.21241417527198792,
+      "p2": 0.38879266381263733,
+      "train_reward": 0.8761035714285714,
+      "train_balanced_accuracy": 0.9770357142857142,
+      "train_mean_chunks": 1.12
+    },
+    "SPRT, capped at 3 (reward-tuned)": {
+      "family": "SPRT",
+      "p1": 0.014426999059072134,
+      "p2": 0.003493481140956907,
+      "train_reward": 0.8982357142857142,
+      "train_balanced_accuracy": 0.9853571428571428,
+      "train_mean_chunks": 1.2893055555555555
+    },
+    "SPRT, capped at 3, matched to PPO audio": {
+      "family": "SPRT",
+      "p1": 0.05957905408742416,
+      "p2": 0.02931803126507092,
+      "train_reward": 0.8912017857142855,
+      "train_balanced_accuracy": 0.9808928571428572,
+      "train_mean_chunks": 1.121736111111111
+    },
+    "confidence-interval rule, capped at 3 (reward-tuned)": {
+      "family": "confidence-interval rule",
+      "p1": 0.25650879740715027,
+      "p2": 1.2000000000000002,
+      "train_reward": 0.8958714285714284,
+      "train_balanced_accuracy": 0.9828571428571429,
+      "train_mean_chunks": 1.2566666666666666
+    },
+    "confidence-interval rule, capped at 3, matched to PPO audio": {
+      "family": "confidence-interval rule",
+      "p1": 0.344698041677475,
+      "p2": 1.6,
+      "train_reward": 0.8575946428571427,
+      "train_balanced_accuracy": 0.9746785714285714,
+      "train_mean_chunks": 1.1159027777777777
+    }
+  },
+  "minutes": 2.7522885333333154
+}

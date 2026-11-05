@@ -121,6 +121,17 @@ def main() -> int:
     check("z = 0 decides every trial at chunk 1 by the threshold",
           bool((k == 1).all()) and np.array_equal(a, cs[:, 0] >= 0.3))
 
+    print("\nM9 rules capped at three chunks")
+    from . import p9_capped_rules as m9
+    capped = [m9.CappedHysteresis(0.2, 0.35, 0.28), m9.CappedConfidence(0.26, 1.2, 0.084),
+              m9.CappedSPRT(pol.model, 0.01, 0.01)]
+    for rule in capped:
+        e = policies.run_episodes(rule, scores, split, pool)
+        a, k = m9.vec_of(rule, pool, pol.model)
+        check(f"{rule.name}: vectorised equals the harness, never past chunk 3",
+              np.array_equal(a, e["accepted"]) and np.array_equal(k, e["chunks"])
+              and int(e["chunks"].max()) <= 3)
+
     print("\nM7 recalibration")
     spk = sorted(cleaned.enrol_speaker.unique())
     a1, b1 = m7.speaker_halves(spk)
