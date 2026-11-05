@@ -154,6 +154,17 @@ to every method, lifts all of them by 5 to 8 points; PPO then trails the
 hand-tuned rule by about 1.5 points while using 17% less audio. On VoxCeleb,
 PPO's advantage is less audio, not matched accuracy.
 
+**At matched audio, classical sequential rules do as well as PPO.** Re-tuned
+on the training split to use no more audio than PPO, a truncated SPRT and a
+confidence-interval stopping rule (after Vogt and Sridharan, 2009) reach
+99.22% and 99.42% balanced accuracy on the LibriSpeech held-out pool at
+1.16-1.17 s, against PPO's 98.90% at 1.16 s; the hand-tuned rule re-tuned the
+same way falls to 98.17%. So PPO's saving over the hand-tuned rule is real,
+but it is the saving that sequential stopping gives, not something only
+learning finds. What is distinctive about PPO is its tail: it never waits for
+the fifth second, and 95% of its decisions take at most 2 s (LibriSpeech) or
+3 s (VoxCeleb), where every classical rule sends some attempts to 5 s.
+
 ## How to run it
 
 Set up the environment. The project was developed on Windows with CPU-only
@@ -212,6 +223,8 @@ python -m src.p9_voxceleb           standard protocol, about 2 h first run
 python -m src.p9_voxceleb_short     short-segment embeddings, about 3 h first run
 python -m src.p9_voxceleb_m5        duration and zero-shot sequential test, about 7 min
 python -m src.p9_voxceleb_m7        recalibrated transfer, about 3 min
+python -m src.p9_review_experiments confidence rule, matched audio, decision time, about 7 min
+python -m src.p9_action_map         the PPO action map as PNG and PDF, about 1 min
 ```
 
 Long runs cache their embeddings and resume after an interruption. VoxCeleb1
@@ -233,7 +246,7 @@ python -m src.test_env              every reward path is correct, 36 checks
 python -m src.p7_eval --self-test   the collapse detector fires, 4 checks
 python -m src.test_p9_metrics       Phase 9 metrics against hand-worked cases, 29 checks
 python -m src.test_p9_sprt          SPRT formulas, Wald's guarantee, leakage, 19 checks
-python -m src.test_p9_voxceleb      VoxCeleb data, scoring, frozen methods, 22 checks
+python -m src.test_p9_voxceleb      VoxCeleb data, scoring, frozen methods, confidence rule, 26 checks
 python -m deploy.test_deploy        deployment exports and parity, 14 checks
 ```
 
@@ -284,10 +297,12 @@ src/
   p9_voxceleb_short.py   phase 9 M5, short-segment embeddings
   p9_voxceleb_m5.py      phase 9 M5, duration curve and zero-shot transfer
   p9_voxceleb_m7.py      phase 9 M7, recalibrated transfer
+  p9_review_experiments.py  phase 9 M8, confidence-interval rule, matched audio, decision time
+  p9_action_map.py       the PPO action map redrawn for the paper (PNG + PDF)
 
   test_splits.py         leak detectors, 5 checks
   test_env.py            reward paths and Gymnasium conformance, 36 checks
-  test_p9_*.py           phase 9 tests: metrics 29, SPRT 19, VoxCeleb 22
+  test_p9_*.py           phase 9 tests: metrics 29, SPRT 19, VoxCeleb 26
   p2_record.py           phase 2, personal recording. Unused, kept for reference.
 
 models/ppo_seed*.zip     the three trained PPO policies, one per seed

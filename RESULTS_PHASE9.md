@@ -1,11 +1,11 @@
 # Phase 9 results
 
 Reporting metrics, an SPRT baseline, and a VoxCeleb1-O evaluation, added to the
-finished Phase 1-8 work, 22 to 28 October 2026.
+finished Phase 1-8 work, 22 October to 5 November 2026.
 
 Nothing from Phases 1-8 was changed, and neither the encoder nor the PPO
 policies were retrained. All Phase 9 code is in `src/p9_*.py`, its tests in
-`src/test_p9_*.py` (70 checks), and every output in `results/phase9/`. The
+`src/test_p9_*.py` (74 checks), and every output in `results/phase9/`. The
 summary comes first; the milestone sections after it hold the detail behind
 every number.
 
@@ -20,6 +20,7 @@ every number.
 | M3-M4 | VoxCeleb1-O cleaned list, 40 speakers, 37,611 trials | data check; standard protocol, raw cosine, PyTorch and watch (ONNX fp16) encoders |
 | M5 | same, test side cut to 1-5 s; sequential test on the 27,536 trials with a test file of at least 5 s | duration curve; every policy frozen from LibriSpeech (zero-shot) |
 | M7 | VoxCeleb split into two speaker-disjoint halves of 20 | one score map fitted on one half, applied to every method, evaluated on the other (not the official protocol) |
+| M8 | LibriSpeech, VoxCeleb zero-shot and recalibrated | experiments the literature review asks for: a confidence-interval stopping rule, every rule re-tuned to PPO's audio, decision time per class |
 
 ### The key numbers
 
@@ -30,6 +31,7 @@ every number.
 | VoxCeleb1-O EER at 1 s / 2 s / 3 s of test audio | 7.71% / 2.48% / 1.54% |
 | PPO against SPRT, LibriSpeech held-out | PPO 98.90 ± 0.25% at 1.16 s; SPRT 99.35% at 1.42 s; tied on reward (0.922) |
 | Does PPO's 22% saving over the hand-tuned rule carry to VoxCeleb? | The audio saving does (23% zero-shot, 17% recalibrated); matched accuracy does not (3.4-4.5 points behind zero-shot, about 1.5 recalibrated) |
+| At the same audio as PPO, LibriSpeech (M8) | PPO 98.90%; SPRT 99.22%, confidence-interval rule 99.42% (not significantly different); hand-tuned rule 98.17% (significantly lower) |
 
 ### Our VoxCeleb1-O number against the model card
 
@@ -69,7 +71,10 @@ best.
 The fair statement for the thesis: on LibriSpeech, PPO matches the hand-tuned
 rule's accuracy with 22% less audio, and sits beside SPRT on the same
 trade-off; on VoxCeleb, PPO keeps a 17-23% audio saving but gives up 1.5 to 4.5
-points of accuracy.
+points of accuracy. M8 adds that classical sequential rules (SPRT, a
+confidence-interval rule) re-tuned to PPO's audio match its accuracy on
+LibriSpeech, so the saving comes from sequential stopping rather than from
+learning; PPO's distinctive property is a shorter worst-case wait (never 5 s).
 
 ### Limitations
 

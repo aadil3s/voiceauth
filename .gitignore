@@ -84,3 +84,6 @@ deploy/models/
 # that personal audio never reaches the research numbers. See PRD section 3.
 deploy/personal/
 results/personal/
+
+# Paper drafting folder: kept local, never pushed (5 Nov 2026)
+paper/
