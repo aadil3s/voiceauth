@@ -398,3 +398,23 @@ after 39 s; cause not identified). Copying the APK with `adb push` and running
 
 Not measured yet: load time, latency, memory and battery on the watch
 (Phase 6 steps 4 and 5).
+
+## Deploy Phase 6, steps 4 and 5: performance and energy on the watch (8 November 2026)
+
+Full record: `results/benchmarks/watch/watch_performance_2026-11-08.md`.
+
+| Measure | Result |
+|---|---|
+| encoder, one 1-second chunk (3 Quick runs) | median 434-435 ms, 90th percentile about 440 ms |
+| policy, one decision | median 0.4-0.5 ms |
+| model load | 621-673 ms |
+| memory | 284-287 MB resident, peak 519-522 MB |
+| 10-minute sustained runs | 1,376 and 1,260 s of audio; median 433 / 435 ms per second |
+| energy, computation only, net of idle | about 0.30 J per one-second chunk (0.28-0.32 J) |
+| energy per decision | PPO 0.35 J, hand-tuned 0.45 J, always 5 s 1.50 J |
+
+The watch keeps up with real time (0.44 s of computing per second of audio).
+Energy uses `deploy/watch_energy.py`: battery voltage and an idle baseline read
+over adb, subtracted from the app's sustained-run charge. It excludes the
+microphone (synthetic input). The adb Wi-Fi link dropped several times during
+long runs; `watch_energy.py idle` now reconnects over mDNS for its end reading.

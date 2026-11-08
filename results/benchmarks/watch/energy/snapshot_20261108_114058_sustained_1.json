@@ -1,0 +1,10 @@
+{
+  "level_pct": 82,
+  "voltage_mv": 4220,
+  "temperature_dc": 365,
+  "charge_counter_uah": 236004,
+  "plugged": false,
+  "label": "sustained_1",
+  "time": "2026-11-08T11:40:58",
+  "unix": 1794098458.198742
+}

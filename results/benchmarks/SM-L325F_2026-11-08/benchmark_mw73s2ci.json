@@ -1,0 +1,74 @@
+{
+  "benchmark": "mw73s2ci",
+  "mode": "QUICK",
+  "device": {
+    "manufacturer": "samsung",
+    "model": "SM-L325F",
+    "android": "16",
+    "api": 36,
+    "abi": "armeabi-v7a",
+    "cores": 5,
+    "ram_mb": 1751
+  },
+  "state_before": {
+    "battery_pct": 86,
+    "charging": false,
+    "battery_temp_c": 35.6,
+    "charge_uah": 247080,
+    "thermal_status": 0,
+    "time_ms": 1794098256363
+  },
+  "models": "encoder_fp16.onnx + policy_seed11.onnx",
+  "model_load_ms": {
+    "n": 3,
+    "median": 621.126038,
+    "p90": 687.220192,
+    "max": 687.220192
+  },
+  "speech_check_ms": {
+    "n": 100,
+    "median": 0.321538,
+    "p90": 0.923461,
+    "max": 2.836731
+  },
+  "noise_filter_ms": {
+    "n": 100,
+    "median": 22.376654,
+    "p90": 25.563615,
+    "max": 42.996116
+  },
+  "embed_1s_ms": {
+    "n": 100,
+    "median": 434.843615,
+    "p90": 439.661923,
+    "max": 503.732499
+  },
+  "policy_ms": {
+    "n": 100,
+    "median": 0.415654,
+    "p90": 1.382154,
+    "max": 2.611039
+  },
+  "pipeline_1s_ms": {
+    "n": 100,
+    "median": 436.49138500000004,
+    "p90": 441.04038499999996,
+    "max": 504.871077
+  },
+  "embed_5s_ms": {
+    "n": 10,
+    "median": 1870.677152,
+    "p90": 1895.253845,
+    "max": 1895.253845
+  },
+  "rss_mb": 286.63671875,
+  "peak_rss_mb": 518.8828125,
+  "state_after": {
+    "battery_pct": 84,
+    "charging": false,
+    "battery_temp_c": 37.9,
+    "charge_uah": 242252,
+    "thermal_status": 0,
+    "time_ms": 1794098327319
+  }
+}

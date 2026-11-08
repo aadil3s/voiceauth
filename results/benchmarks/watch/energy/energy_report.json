@@ -1,0 +1,38 @@
+{
+  "runs": [
+    {
+      "idle_rate_uah_per_s": 11.030849906546361,
+      "net_charge_uah": 26325.490056072184,
+      "per_chunk_uah": 19.131896843075715,
+      "per_chunk_mj": 279.87286615861746,
+      "gross_per_chunk_mj": 350.2359
+    },
+    {
+      "idle_rate_uah_per_s": 11.030849906546361,
+      "net_charge_uah": 26325.490056072184,
+      "per_chunk_uah": 20.893246076247763,
+      "per_chunk_mj": 305.6389395509981,
+      "gross_per_chunk_mj": 382.4798400000001
+    }
+  ],
+  "idle": {
+    "charge_uah": 12212,
+    "seconds": 1107.0769798755646,
+    "seconds_longer_window": 1382.873949766159
+  },
+  "mean_voltage_v": 4.0635,
+  "per_chunk_mj": 292.7559028548078,
+  "per_chunk_mj_longer_idle_window": 307.4348976540544,
+  "per_decision_mj": {
+    "PPO, mean of 3 seeds": 339.8896032144319,
+    "hand-tuned rule (3 constants)": 438.2555865736473,
+    "per-chunk rule (10 constants)": 454.6499171335165,
+    "SPRT (reward-tuned)": 416.00613795668187,
+    "SPRT, capped at 3, matched to PPO audio": 339.30409140872223,
+    "fixed, 1 chunk": 292.7559028548078,
+    "fixed, 3 chunks": 878.2677085644234,
+    "fixed, 5 chunks": 1463.779514274039
+  },
+  "mean_chunks_source": "LibriSpeech held-out pool",
+  "excludes": "microphone and audio capture (synthetic input)"
+}

@@ -164,6 +164,22 @@ def main() -> int:
     else:
         print("\nshipping choice: not recorded yet, skipped")
 
+    print("\nwatch energy arithmetic (deploy/watch_energy.py)")
+    from deploy import watch_energy as we
+    sample = ("Current Battery Service state:\n  AC powered: false\n  USB powered: false\n"
+              "  Wireless powered: false\n  level: 64\n  voltage: 3900\n  temperature: 312\n"
+              "  Charge counter: 205000\n")
+    p = we.parse_dumpsys(sample)
+    results.append(check("dumpsys battery parsed (level, voltage, charge, not plugged)",
+                         p == {"level_pct": 64, "voltage_mv": 3900, "temperature_dc": 312,
+                               "charge_counter_uah": 205000, "plugged": False}, str(p)))
+    # 6,000 uAh over 600 s for 1,500 chunks; idle 1,200 uAh over 600 s; 3.9 V.
+    # net = 6000 - 2 * 600 = 4800 uAh; per chunk 3.2 uAh; 3.2 * 3.9 * 3.6 = 44.928 mJ.
+    e = we.energy_per_chunk(6000, 600, 1500, 1200, 600, 3.9)
+    results.append(check("energy per chunk, worked by hand (44.928 mJ net of idle)",
+                         abs(e["per_chunk_mj"] - 44.928) < 1e-9 and abs(e["net_charge_uah"] - 4800) < 1e-9,
+                         f"{e['per_chunk_mj']:.3f} mJ"))
+
     print("\n" + "=" * 70)
     n_pass = sum(results)
     print(f"{n_pass}/{len(results)} passed")
