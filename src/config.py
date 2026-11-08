@@ -159,9 +159,13 @@ GENUINE_EPISODE_PROB = 0.5  # roughly half genuine, half impostor
 # --------------------------------------------------------------------------
 # Training (Phase 7)
 # --------------------------------------------------------------------------
-PPO_TIMESTEPS = 100_000
-PPO_NET_ARCH = [64, 64]     # two hidden layers of 64 units
-RL_SEEDS = (0, 1, 2)        # three independent runs, per the brief
+# Reference values only: src/p7_train.py sets what training actually uses
+# (TOTAL_TIMESTEPS, PPO_SEEDS, Stable-Baselines3 MlpPolicy defaults). These
+# match it, and nothing imports them. They read 100_000 and (0, 1, 2), an
+# earlier plan, until 8 November 2026; no result depended on them.
+PPO_TIMESTEPS = 200_000
+PPO_NET_ARCH = [64, 64]     # two hidden layers of 64 units (the SB3 default)
+RL_SEEDS = (11, 22, 33)     # three independent runs, per the brief
 
 # --------------------------------------------------------------------------
 # RL train / evaluation split (Phase 6)
