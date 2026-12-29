@@ -1,0 +1,20 @@
+{
+  "pools": {
+    "LibriSpeech original held-out (10 spk)": "3200 episodes: 200 genuine, 3000 impostor (6.2% genuine)",
+    "LibriSpeech extended held-out (50 spk)": "41000 episodes: 1000 genuine, 40000 impostor (2.4% genuine)",
+    "LibriSpeech extended, new speakers only (40 spk)": "32800 episodes: 800 genuine, 32000 impostor (2.4% genuine)"
+  },
+  "e2_pools": {
+    "LibriSpeech original held-out (10 spk)": "3200 episodes: 200 genuine, 3000 impostor (6.2% genuine)",
+    "LibriSpeech extended held-out (50 spk)": "41000 episodes: 1000 genuine, 40000 impostor (2.4% genuine)",
+    "VoxCeleb1-O zero-shot": "27536 episodes: 13796 genuine, 13740 impostor (50.1% genuine)",
+    "VoxCeleb1-O eval half, M7 labelled map": "9580 episodes: 6479 genuine, 3101 impostor (67.6% genuine)",
+    "VoxCeleb1-O eval half, label-free cross-speaker map": "9580 episodes: 6479 genuine, 3101 impostor (67.6% genuine)"
+  },
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 1346,
+    "unit": "enrolled speaker"
+  },
+  "minutes": 8.331082976666668
+}

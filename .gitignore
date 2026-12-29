@@ -87,3 +87,6 @@ results/personal/
 
 # Paper drafting folder: kept local, never pushed (5 Nov 2026)
 paper/
+
+# Phase 10 per-episode PPO training logs (about 3 MB each; earlier phases do not commit them either)
+results/phase10/monitor/

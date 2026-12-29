@@ -1,0 +1,130 @@
+{
+ "calibration_speakers": 20,
+ "evaluation_speakers": 20,
+ "calibration_trials": 10901,
+ "evaluation_trials": 9580,
+ "zero_shot_trials": 27536,
+ "calibration_enrol_files": 2413,
+ "calibration_test_files": 1814,
+ "n_label_free_pairs": 10901,
+ "pair_seed": 1349,
+ "random_pairs_same_speaker": 758,
+ "maps": {
+  "M7 labelled impostor-statistics map": {
+   "a": 1.0910975933074951,
+   "b": 0.06523871421813965
+  },
+  "label-free map: cross-speaker pairs": {
+   "a": 1.092492699623108,
+   "b": 0.0652550607919693
+  },
+  "label-free map: random pairs, no identity": {
+   "a": 0.7446793913841248,
+   "b": 0.05170835182070732
+  }
+ },
+ "cross_pair_score_mean_sd": [
+  0.011532622389495373,
+  0.08266346901655197
+ ],
+ "labelled_cal_impostor_mean_sd": [
+  0.011562352068722248,
+  0.08276917040348053
+ ]
+}
+  zero-shot (full M5 common set)                fixed 1 s                             88.65%  FAR  0.90  FRR 21.79  1.000s
+  zero-shot (full M5 common set)                fixed 3 s                             87.93%  FAR  0.04  FRR 24.09  3.000s
+  zero-shot (full M5 common set)                fixed 5 s                             93.48%  FAR  0.10  FRR 12.93  5.000s
+  zero-shot (full M5 common set)                hand-tuned rule                       89.99%  FAR  0.10  FRR 19.93  1.615s
+  zero-shot (full M5 common set)                per-chunk rule                        91.44%  FAR  0.09  FRR 17.03  1.562s
+  zero-shot (full M5 common set)                SPRT                                  87.85%  FAR  0.04  FRR 24.26  1.607s
+  zero-shot (full M5 common set)                confidence rule                       89.80%  FAR  0.07  FRR 20.32  1.558s
+  zero-shot (full M5 common set)                hand-tuned, matched audio             87.47%  FAR  0.18  FRR 24.88  1.218s
+  zero-shot (full M5 common set)                confidence, matched audio             82.54%  FAR  0.01  FRR 34.91  1.495s
+  zero-shot (full M5 common set)                SPRT, matched audio                   84.25%  FAR  0.04  FRR 31.46  1.394s
+  zero-shot (full M5 common set)                hand-tuned, capped 3, reward-tuned    87.91%  FAR  0.05  FRR 24.14  1.472s
+  zero-shot (full M5 common set)                hand-tuned, capped 3, matched audio   84.77%  FAR  0.04  FRR 30.43  1.410s
+  zero-shot (full M5 common set)                SPRT, capped 3, reward-tuned          87.21%  FAR  0.05  FRR 25.52  1.438s
+  zero-shot (full M5 common set)                SPRT, capped 3, matched audio         85.74%  FAR  0.07  FRR 28.45  1.262s
+  zero-shot (full M5 common set)                confidence, capped 3, reward-tuned    89.20%  FAR  0.09  FRR 21.51  1.396s
+  zero-shot (full M5 common set)                confidence, capped 3, matched audio   75.40%  FAR  0.00  FRR 49.20  1.590s
+  zero-shot (full M5 common set)                PPO seed 11                           86.62%  FAR  0.09  FRR 26.67  1.279s
+  zero-shot (full M5 common set)                PPO seed 22                           86.36%  FAR  0.11  FRR 27.17  1.188s
+  zero-shot (full M5 common set)                PPO seed 33                           85.44%  FAR  0.07  FRR 29.04  1.266s
+  eval half, no map                             fixed 1 s                             89.48%  FAR  0.64  FRR 20.40  1.000s
+  eval half, no map                             fixed 3 s                             88.79%  FAR  0.06  FRR 22.36  3.000s
+  eval half, no map                             fixed 5 s                             93.86%  FAR  0.06  FRR 12.21  5.000s
+  eval half, no map                             hand-tuned rule                       90.58%  FAR  0.06  FRR 18.78  1.754s
+  eval half, no map                             per-chunk rule                        91.84%  FAR  0.10  FRR 16.22  1.675s
+  eval half, no map                             SPRT                                  88.85%  FAR  0.03  FRR 22.27  1.745s
+  eval half, no map                             confidence rule                       90.35%  FAR  0.06  FRR 19.23  1.682s
+  eval half, no map                             hand-tuned, matched audio             88.29%  FAR  0.13  FRR 23.29  1.270s
+  eval half, no map                             confidence, matched audio             84.03%  FAR  0.03  FRR 31.90  1.617s
+  eval half, no map                             SPRT, matched audio                   85.42%  FAR  0.03  FRR 29.12  1.497s
+  eval half, no map                             hand-tuned, capped 3, reward-tuned    88.64%  FAR  0.06  FRR 22.66  1.554s
+  eval half, no map                             hand-tuned, capped 3, matched audio   85.72%  FAR  0.06  FRR 28.49  1.520s
+  eval half, no map                             SPRT, capped 3, reward-tuned          88.08%  FAR  0.06  FRR 23.77  1.533s
+  eval half, no map                             SPRT, capped 3, matched audio         86.74%  FAR  0.10  FRR 26.42  1.323s
+  eval half, no map                             confidence, capped 3, reward-tuned    89.87%  FAR  0.06  FRR 20.20  1.480s
+  eval half, no map                             confidence, capped 3, matched audio   77.29%  FAR  0.00  FRR 45.42  1.779s
+  eval half, no map                             PPO seed 11                           87.62%  FAR  0.10  FRR 24.66  1.343s
+  eval half, no map                             PPO seed 22                           87.29%  FAR  0.13  FRR 25.28  1.231s
+  eval half, no map                             PPO seed 33                           86.47%  FAR  0.10  FRR 26.96  1.326s
+  eval half, M7 labelled impostor-statistics ma fixed 1 s                             93.10%  FAR  5.22  FRR  8.57  1.000s
+  eval half, M7 labelled impostor-statistics ma fixed 3 s                             96.92%  FAR  0.45  FRR  5.71  3.000s
+  eval half, M7 labelled impostor-statistics ma fixed 5 s                             98.61%  FAR  0.77  FRR  2.01  5.000s
+  eval half, M7 labelled impostor-statistics ma hand-tuned rule                       96.52%  FAR  0.87  FRR  6.08  1.444s
+  eval half, M7 labelled impostor-statistics ma per-chunk rule                        97.40%  FAR  0.87  FRR  4.34  1.438s
+  eval half, M7 labelled impostor-statistics ma SPRT                                  96.50%  FAR  0.39  FRR  6.61  1.488s
+  eval half, M7 labelled impostor-statistics ma confidence rule                       96.71%  FAR  0.74  FRR  5.83  1.417s
+  eval half, M7 labelled impostor-statistics ma hand-tuned, matched audio             95.12%  FAR  1.13  FRR  8.63  1.156s
+  eval half, M7 labelled impostor-statistics ma confidence, matched audio             93.70%  FAR  0.29  FRR 12.30  1.397s
+  eval half, M7 labelled impostor-statistics ma SPRT, matched audio                   94.30%  FAR  0.39  FRR 11.00  1.333s
+  eval half, M7 labelled impostor-statistics ma hand-tuned, capped 3, reward-tuned    96.27%  FAR  0.61  FRR  6.85  1.412s
+  eval half, M7 labelled impostor-statistics ma hand-tuned, capped 3, matched audio   94.33%  FAR  0.48  FRR 10.87  1.363s
+  eval half, M7 labelled impostor-statistics ma SPRT, capped 3, reward-tuned          96.06%  FAR  0.48  FRR  7.39  1.379s
+  eval half, M7 labelled impostor-statistics ma SPRT, capped 3, matched audio         94.85%  FAR  0.61  FRR  9.69  1.212s
+  eval half, M7 labelled impostor-statistics ma confidence, capped 3, reward-tuned    96.46%  FAR  0.81  FRR  6.27  1.331s
+  eval half, M7 labelled impostor-statistics ma confidence, capped 3, matched audio   90.46%  FAR  0.06  FRR 19.02  1.606s
+  eval half, M7 labelled impostor-statistics ma PPO seed 11                           95.14%  FAR  0.77  FRR  8.94  1.223s
+  eval half, M7 labelled impostor-statistics ma PPO seed 22                           94.93%  FAR  0.87  FRR  9.26  1.154s
+  eval half, M7 labelled impostor-statistics ma PPO seed 33                           94.79%  FAR  0.64  FRR  9.77  1.215s
+  eval half, label-free map: cross-speaker pair fixed 1 s                             93.12%  FAR  5.22  FRR  8.54  1.000s
+  eval half, label-free map: cross-speaker pair fixed 3 s                             96.94%  FAR  0.45  FRR  5.66  3.000s
+  eval half, label-free map: cross-speaker pair fixed 5 s                             98.63%  FAR  0.77  FRR  1.98  5.000s
+  eval half, label-free map: cross-speaker pair hand-tuned rule                       96.55%  FAR  0.87  FRR  6.02  1.445s
+  eval half, label-free map: cross-speaker pair per-chunk rule                        97.40%  FAR  0.87  FRR  4.32  1.437s
+  eval half, label-free map: cross-speaker pair SPRT                                  96.52%  FAR  0.39  FRR  6.58  1.487s
+  eval half, label-free map: cross-speaker pair confidence rule                       96.71%  FAR  0.74  FRR  5.83  1.416s
+  eval half, label-free map: cross-speaker pair hand-tuned, matched audio             95.13%  FAR  1.13  FRR  8.61  1.155s
+  eval half, label-free map: cross-speaker pair confidence, matched audio             93.70%  FAR  0.29  FRR 12.30  1.396s
+  eval half, label-free map: cross-speaker pair SPRT, matched audio                   94.30%  FAR  0.39  FRR 11.00  1.332s
+  eval half, label-free map: cross-speaker pair hand-tuned, capped 3, reward-tuned    96.28%  FAR  0.61  FRR  6.82  1.412s
+  eval half, label-free map: cross-speaker pair hand-tuned, capped 3, matched audio   94.35%  FAR  0.48  FRR 10.82  1.363s
+  eval half, label-free map: cross-speaker pair SPRT, capped 3, reward-tuned          96.07%  FAR  0.48  FRR  7.38  1.378s
+  eval half, label-free map: cross-speaker pair SPRT, capped 3, matched audio         94.87%  FAR  0.61  FRR  9.65  1.212s
+  eval half, label-free map: cross-speaker pair confidence, capped 3, reward-tuned    96.46%  FAR  0.81  FRR  6.27  1.330s
+  eval half, label-free map: cross-speaker pair confidence, capped 3, matched audio   90.48%  FAR  0.06  FRR 18.97  1.604s
+  eval half, label-free map: cross-speaker pair PPO seed 11                           95.16%  FAR  0.77  FRR  8.91  1.223s
+  eval half, label-free map: cross-speaker pair PPO seed 22                           94.95%  FAR  0.87  FRR  9.23  1.154s
+  eval half, label-free map: cross-speaker pair PPO seed 33                           94.79%  FAR  0.64  FRR  9.77  1.214s
+  eval half, label-free map: random pairs, no i fixed 1 s                             88.91%  FAR  0.58  FRR 21.61  1.000s
+  eval half, label-free map: random pairs, no i fixed 3 s                             85.05%  FAR  0.06  FRR 29.83  3.000s
+  eval half, label-free map: random pairs, no i fixed 5 s                             92.14%  FAR  0.03  FRR 15.70  5.000s
+  eval half, label-free map: random pairs, no i hand-tuned rule                       89.70%  FAR  0.03  FRR 20.56  2.199s
+  eval half, label-free map: random pairs, no i per-chunk rule                        90.72%  FAR  0.03  FRR 18.52  2.014s
+  eval half, label-free map: random pairs, no i SPRT                                  85.63%  FAR  0.03  FRR 28.71  2.138s
+  eval half, label-free map: random pairs, no i confidence rule                       89.03%  FAR  0.03  FRR 21.90  2.084s
+  eval half, label-free map: random pairs, no i hand-tuned, matched audio             87.09%  FAR  0.10  FRR 25.71  1.449s
+  eval half, label-free map: random pairs, no i confidence, matched audio             79.43%  FAR  0.03  FRR 41.12  2.002s
+  eval half, label-free map: random pairs, no i SPRT, matched audio                   82.27%  FAR  0.03  FRR 35.44  1.776s
+  eval half, label-free map: random pairs, no i hand-tuned, capped 3, reward-tuned    85.19%  FAR  0.06  FRR 29.56  1.801s
+  eval half, label-free map: random pairs, no i hand-tuned, capped 3, matched audio   82.86%  FAR  0.06  FRR 34.22  1.751s
+  eval half, label-free map: random pairs, no i SPRT, capped 3, reward-tuned          84.61%  FAR  0.03  FRR 30.75  1.763s
+  eval half, label-free map: random pairs, no i SPRT, capped 3, matched audio         83.62%  FAR  0.03  FRR 32.74  1.477s
+  eval half, label-free map: random pairs, no i confidence, capped 3, reward-tuned    88.09%  FAR  0.06  FRR 23.75  1.706s
+  eval half, label-free map: random pairs, no i confidence, capped 3, matched audio   69.08%  FAR  0.00  FRR 61.83  1.958s
+  eval half, label-free map: random pairs, no i PPO seed 11                           84.83%  FAR  0.03  FRR 30.31  1.524s
+  eval half, label-free map: random pairs, no i PPO seed 22                           85.00%  FAR  0.03  FRR 29.97  1.342s
+  eval half, label-free map: random pairs, no i PPO seed 33                           83.12%  FAR  0.03  FRR 33.72  1.498s
+done 2.8 min

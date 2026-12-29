@@ -1,0 +1,35 @@
+{
+  "calibration_speakers": 20,
+  "evaluation_speakers": 20,
+  "calibration_trials": 10901,
+  "evaluation_trials": 9580,
+  "zero_shot_trials": 27536,
+  "calibration_enrol_files": 2413,
+  "calibration_test_files": 1814,
+  "n_label_free_pairs": 10901,
+  "pair_seed": 1349,
+  "random_pairs_same_speaker": 758,
+  "maps": {
+    "M7 labelled impostor-statistics map": {
+      "a": 1.0910975933074951,
+      "b": 0.06523871421813965
+    },
+    "label-free map: cross-speaker pairs": {
+      "a": 1.092492699623108,
+      "b": 0.0652550607919693
+    },
+    "label-free map: random pairs, no identity": {
+      "a": 0.7446793913841248,
+      "b": 0.05170835182070732
+    }
+  },
+  "cross_pair_score_mean_sd": [
+    0.011532622389495373,
+    0.08266346901655197
+  ],
+  "labelled_cal_impostor_mean_sd": [
+    0.011562352068722248,
+    0.08276917040348053
+  ],
+  "minutes": 2.811705871666667
+}

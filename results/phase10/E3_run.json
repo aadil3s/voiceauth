@@ -1,0 +1,159 @@
+{
+  "reward_setting": "original",
+  "weights": {
+    "correct": 1.0,
+    "false_accept": -1.0,
+    "false_reject": -2.0,
+    "per_chunk": -0.05
+  },
+  "seeds": [
+    11,
+    22,
+    33,
+    44,
+    55,
+    66,
+    77,
+    88,
+    99,
+    110
+  ],
+  "model_paths": {
+    "11": "F:\\1. Research\\voiceauth\\models\\ppo_seed11.zip",
+    "22": "F:\\1. Research\\voiceauth\\models\\ppo_seed22.zip",
+    "33": "F:\\1. Research\\voiceauth\\models\\ppo_seed33.zip",
+    "44": "F:\\1. Research\\voiceauth\\models\\phase10\\original\\ppo_seed44.zip",
+    "55": "F:\\1. Research\\voiceauth\\models\\phase10\\original\\ppo_seed55.zip",
+    "66": "F:\\1. Research\\voiceauth\\models\\phase10\\original\\ppo_seed66.zip",
+    "77": "F:\\1. Research\\voiceauth\\models\\phase10\\original\\ppo_seed77.zip",
+    "88": "F:\\1. Research\\voiceauth\\models\\phase10\\original\\ppo_seed88.zip",
+    "99": "F:\\1. Research\\voiceauth\\models\\phase10\\original\\ppo_seed99.zip",
+    "110": "F:\\1. Research\\voiceauth\\models\\phase10\\original\\ppo_seed110.zip"
+  },
+  "tuning_on_training_split": {
+    "fixed_k5_threshold": 0.24816851317882538,
+    "hand_tuned": {
+      "lo": 0.16831952333450317,
+      "hi": 0.344698041677475,
+      "final": 0.24816851317882538,
+      "train_reward": 0.8848410714285713
+    },
+    "fixed_best": {
+      "k": 2,
+      "threshold": 0.2463032305240631,
+      "train_reward": 0.8505000000000003
+    },
+    "sprt": {
+      "alpha": 0.007099327371904443,
+      "beta": 0.003493481140956907,
+      "upper_A": 4.944255638178627,
+      "lower_B": -5.6497319308049105,
+      "train_reward": 0.8923053571428571,
+      "train_mean_chunks": 1.3254861111111111
+    },
+    "confidence": {
+      "threshold": 0.25650879740715027,
+      "z": 1.2000000000000002,
+      "sigma": 0.08403893560171127,
+      "train_reward": 0.891705357142857,
+      "train_mean_chunks": 1.3303472222222221
+    },
+    "matched": {
+      "hand-tuned rule, matched to PPO audio": {
+        "p1": 0.21241417527198792,
+        "p2": 0.3006034195423126,
+        "train_balanced_accuracy": 0.9713928571428572,
+        "train_mean_chunks": 1.1202777777777777
+      },
+      "confidence rule, matched to PPO audio": {
+        "p1": 0.3006034195423126,
+        "p2": 1.0,
+        "train_balanced_accuracy": 0.9760714285714285,
+        "train_mean_chunks": 1.117013888888889
+      },
+      "SPRT, matched to PPO audio": {
+        "p1": 0.007099327371904443,
+        "p2": 0.05957905408742416,
+        "train_balanced_accuracy": 0.9765,
+        "train_mean_chunks": 1.1152083333333334
+      }
+    }
+  },
+  "ppo_train_split_mean_audio_s_per_seed": {
+    "11": 1.1465277777777778,
+    "22": 1.105138888888889,
+    "33": 1.1259722222222222,
+    "44": 1.1224305555555556,
+    "55": 1.113611111111111,
+    "66": 1.1260416666666666,
+    "77": 1.102638888888889,
+    "88": 1.1093055555555555,
+    "99": 1.1242361111111112,
+    "110": 1.1416666666666666
+  },
+  "ppo_train_split_mean_audio_s_mean": 1.1217569444444446,
+  "ppo_heldout_summary": {
+    "balanced_accuracy_pct": {
+      "mean": 98.88833333333332,
+      "sd": 0.22153365544275055,
+      "min": 98.48333333333333,
+      "max": 99.18333333333334
+    },
+    "far_pct": {
+      "mean": 2.2233333333333336,
+      "sd": 0.4430673108855004,
+      "min": 1.633333333333333,
+      "max": 3.033333333333333
+    },
+    "frr_pct": {
+      "mean": 0.0,
+      "sd": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "fa_errors": {
+      "mean": 66.7,
+      "sd": 13.292019326565011,
+      "min": 49.0,
+      "max": 91.0
+    },
+    "fr_errors": {
+      "mean": 0.0,
+      "sd": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "mean_seconds": {
+      "mean": 1.1559375,
+      "sd": 0.01981851249463492,
+      "min": 1.130625,
+      "max": 1.1884375
+    },
+    "p95_seconds": {
+      "mean": 2.0,
+      "sd": 0.0,
+      "min": 2.0,
+      "max": 2.0
+    },
+    "max_seconds": {
+      "mean": 3.5,
+      "sd": 0.5270462766947299,
+      "min": 3.0,
+      "max": 4.0
+    },
+    "mean_reward_balanced": {
+      "mean": 0.92208,
+      "sd": 0.0036341597768880214,
+      "min": 0.9150916666666665,
+      "max": 0.9267333333333332
+    }
+  },
+  "held_out_pool": "3200 episodes: 200 genuine, 3000 impostor (6.2% genuine)",
+  "train_pool": "14400 episodes: 400 genuine, 14000 impostor (2.8% genuine)",
+  "bootstrap": {
+    "n": 1000,
+    "seed": 1346,
+    "unit": "held-out enrolled speaker (10)"
+  },
+  "minutes": 2.3809560816666666
+}

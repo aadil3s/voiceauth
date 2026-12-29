@@ -1,0 +1,40 @@
+{
+  "original_seed11": {
+    "system": "orig",
+    "kind": "ppo",
+    "seed": 11,
+    "balanced_accuracy_pct": 98.98333333333333,
+    "far_pct": 2.033333333333333,
+    "fa_errors": 61,
+    "far_reliable_30": true,
+    "frr_pct": 0.0,
+    "fr_errors": 0,
+    "frr_reliable_30": false,
+    "mean_seconds": 1.1884375,
+    "p95_seconds": 2.0,
+    "max_seconds": 4.0,
+    "mean_reward_balanced": 0.9228916666666667,
+    "n_target": 200,
+    "n_impostor": 3000
+  },
+  "retrained_seed11_p10_train": {
+    "system": "retrained",
+    "kind": "ppo",
+    "seed": 11,
+    "balanced_accuracy_pct": 98.81666666666666,
+    "far_pct": 2.3666666666666667,
+    "fa_errors": 71,
+    "far_reliable_30": true,
+    "frr_pct": 0.0,
+    "fr_errors": 0,
+    "frr_reliable_30": false,
+    "mean_seconds": 1.1675,
+    "p95_seconds": 2.0,
+    "max_seconds": 4.0,
+    "mean_reward_balanced": 0.9201166666666667,
+    "n_target": 200,
+    "n_impostor": 3000
+  },
+  "identical_decisions": false,
+  "n_episodes_differing": 60
+}

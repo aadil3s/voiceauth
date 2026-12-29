@@ -1,0 +1,11 @@
+fast replay == evaluation harness on the original 3,200-trial pool, every system
+  LibriSpeech original held-out (10 spk): 3200 episodes: 200 genuine, 3000 impostor (6.2% genuine)
+  LibriSpeech extended held-out (50 spk): 41000 episodes: 1000 genuine, 40000 impostor (2.4% genuine)
+  LibriSpeech extended, new speakers only (40 spk): 32800 episodes: 800 genuine, 32000 impostor (2.4% genuine)
+E1 written 2.1402449450000023
+  E2 done: LibriSpeech original held-out (10 spk)
+  E2 done: LibriSpeech extended held-out (50 spk)
+  E2 done: VoxCeleb1-O zero-shot
+  E2 done: VoxCeleb1-O eval half, M7 labelled map
+  E2 done: VoxCeleb1-O eval half, label-free cross-speaker map
+done 8.3 min

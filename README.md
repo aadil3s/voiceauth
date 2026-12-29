@@ -28,7 +28,9 @@ accuracy while using less audio.
 ## Status
 
 All eight phases complete, plus Phase 9 (standard metrics, an SPRT baseline
-and a VoxCeleb1-O evaluation; see [Phase 9](#phase-9-standard-metrics-sprt-and-voxceleb1-o)).
+and a VoxCeleb1-O evaluation; see [Phase 9](#phase-9-standard-metrics-sprt-and-voxceleb1-o))
+and Phase 10 (the robustness checks requested in peer review; see
+[Phase 10](#phase-10-robustness-checks-requested-in-review)).
 
 1. Environment and encoder smoke test: the frozen ECAPA encoder loads, embeds,
    and reports 0 trainable parameters.
@@ -52,6 +54,10 @@ and a VoxCeleb1-O evaluation; see [Phase 9](#phase-9-standard-metrics-sprt-and-v
    SPRT baseline, and evaluation on VoxCeleb1-O: the standard protocol, a
    duration curve, a zero-shot transfer of every policy, and a recalibrated
    transfer. Full write-up in `RESULTS_PHASE9.md`.
+10. Robustness checks requested in peer review: a 50-speaker held-out pool, ten
+   PPO seeds, two reward weightings that make false accepts costlier, a
+   minimum-evidence (anti-replay) constraint, and a label-free VoxCeleb
+   recalibration. Summaries in `results/phase10/`.
 
 ## Headline results
 
@@ -167,6 +173,35 @@ no longer (3 s against PPO's 3-4 s) and stay at least as accurate at PPO's
 audio (99.00-99.63% on LibriSpeech). In this system every benefit comes from
 sequential stopping itself, which PPO learned from reward alone.
 
+## Phase 10: robustness checks requested in review
+
+The paper's reviewers asked whether the LibriSpeech comparison survives more
+speakers, more seeds and different error costs, and what early stopping does to
+replay risk. Every check reuses the frozen encoder, split and evaluation code;
+intervals are 95% speaker-level paired bootstraps (1,000 resamples).
+
+- **50 held-out speakers** (E1): the 10 original held-out speakers plus 40
+  unused train-clean-100 speakers, 1,000 genuine and 40,000 impostor trials,
+  policies frozen. PPO 99.08% at 1.12 s, the least audio of the reward-tuned
+  rules, as accurate as the hand-tuned rule (99.03% at 1.36 s); SPRT is
+  significantly more accurate (99.42%, +0.34 points). FRR rests on 3-8 errors.
+- **Ten PPO seeds** (E3): 98.89% +/- 0.22 at 1.156 s; every seed decides
+  within three or four chunks. The seed spread (0.70 points) is as large as most
+  PPO-rule gaps.
+- **Reward weights** (E4): false accept -2 / false reject -1, and -5 / -1, with
+  PPO retrained and every classical rule re-tuned. PPO keeps the audio lead
+  (about 1.15 s against 1.34-1.53 s); once a false accept costs at least as much
+  as a false reject, the hand-tuned and confidence rules are more accurate.
+- **No accept before the second or third chunk** (E2): classical rules lose
+  almost nothing (SPRT 99.40-99.43%); frozen PPO drops to 98.76% and 97.47% as
+  its FRR rises to 4.43%, because it never met those states in training.
+- **Label-free recalibration** (E5): the impostor-statistics map fitted from
+  10,901 different-speaker pairs without reading trial labels gives a = 1.093,
+  b = 0.065 (labelled map 1.091, 0.065); every policy stays within 0.05 points.
+
+Summaries: `results/phase10/SUMMARY_E1_E2_E5.md`, `SUMMARY_E3_E4.md`,
+`tables_all.md`.
+
 ## How to run it
 
 Set up the environment. The project was developed on Windows with CPU-only
@@ -228,6 +263,19 @@ python -m src.p9_voxceleb_m7        recalibrated transfer, about 3 min
 python -m src.p9_review_experiments confidence rule, matched audio, decision time, about 7 min
 python -m src.p9_action_map         the PPO action map as PNG and PDF, about 1 min
 python -m src.p9_capped_rules       classical rules capped at three chunks, about 3 min
+```
+
+Phase 10 (needs the Phase 5-9 caches; trained policies go to `models/phase10/`):
+
+```
+python -m src.p10_build_pool                       E1 extended 50-speaker pool
+python -m src.p10_e1_e2                            E1 evaluation and E2 minimum-evidence constraint
+python -m src.p10_train --seed 44                  one extra PPO seed (repeat for 44-110)
+python -m src.p10_train --seed 11 --fa -2 --fr -1 --tag swapped_fa2_fr1   reward-weight run
+python -m src.p10_eval E3                          ten PPO seeds
+python -m src.p10_eval E4 --setting swapped        reward weights (also: security, original)
+python -m src.p10_e5                               E5 label-free VoxCeleb recalibration
+python -m src.p10_tables                           markdown tables for the summaries
 ```
 
 Long runs cache their embeddings and resume after an interruption. VoxCeleb1
@@ -303,6 +351,14 @@ src/
   p9_review_experiments.py  phase 9 M8, confidence-interval rule, matched audio, decision time
   p9_action_map.py       the PPO action map redrawn for the paper (PNG + PDF)
   p9_capped_rules.py     phase 9 M9, classical rules capped at three chunks
+  p10_common.py          phase 10 frozen systems, fast replay, bootstraps
+  p10_build_pool.py      phase 10 E1, the extended 50-speaker held-out pool
+  p10_e1_e2.py           phase 10 E1 and E2, extended pool and minimum evidence
+  p10_train.py           phase 10, one PPO seed with optional reward weights
+  p10_eval.py            phase 10 E3 and E4, ten seeds and reward weights
+  p10_e5.py              phase 10 E5, label-free VoxCeleb recalibration
+  p10_repro_check.py     phase 10, retrained seed 11 against the published one
+  p10_tables.py          phase 10 summary tables
 
   test_splits.py         leak detectors, 5 checks
   test_env.py            reward paths and Gymnasium conformance, 36 checks
@@ -314,6 +370,7 @@ data/*.json              speaker and utterance manifests, public LibriSpeech IDs
 results/tables/          every numeric result as CSV, plus all_tables.md
 results/figures/         the figures this README and the write-up use
 results/phase9/          every Phase 9 table, figure, run record and environment log
+results/phase10/         every Phase 10 result as CSV/JSON plus the summaries
 ```
 
 `GUIDE.md` is a step-by-step walkthrough of every phase with expected runtimes
