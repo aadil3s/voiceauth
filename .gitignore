@@ -90,3 +90,6 @@ paper/
 
 # Phase 10 per-episode PPO training logs (about 3 MB each; earlier phases do not commit them either)
 results/phase10/monitor/
+
+# Thesis chapter drafts: kept local, not published (30 Dec 2026)
+thesis/

@@ -1,8 +1,15 @@
-# Adaptive voice authentication for smartwatches
+# Variable-Length Speaker Verification on Wearables
 
-A learned policy that decides when it has heard enough.
+Code and results for the paper **"Variable-Length Speaker Verification on
+Wearables: Reinforcement Learning and Sequential Stopping Baselines"**,
+A. Shah and F. Ahamed, Western Sydney University, accepted at IEEE ICCA 2026.
 
-Aadil Shah, INFO3017 research placement.
+A frozen speaker encoder scores each second of speech, and a stopping policy
+decides when it has heard enough: a learned PPO policy, compared with
+two-threshold, SPRT and confidence-interval stopping rules tuned on the same
+reward. Developed during an INFO3017 research placement.
+
+If you use this code, please cite the paper (see [Citation](#citation)).
 
 ## The idea in three sentences
 
@@ -53,7 +60,7 @@ and Phase 10 (the robustness checks requested in peer review; see
 9. Standard reporting metrics (EER, minDCF, DET, bootstrap intervals), a Wald
    SPRT baseline, and evaluation on VoxCeleb1-O: the standard protocol, a
    duration curve, a zero-shot transfer of every policy, and a recalibrated
-   transfer. Full write-up in `RESULTS_PHASE9.md`.
+   transfer. Full write-up in `docs/RESULTS_PHASE9.md`.
 10. Robustness checks requested in peer review: a 50-speaker held-out pool, ten
    PPO seeds, two reward weightings that make false accepts costlier, a
    minimum-evidence (anti-replay) constraint, and a label-free VoxCeleb
@@ -127,7 +134,7 @@ reachable by hand; choosing it well is not.
 Phase 9 puts the project next to the speaker-verification literature and tests
 the Phase 7 claim against a stronger baseline and a harder corpus. Nothing from
 Phases 1-8 was changed or retrained. Full plain-language write-up, limitations
-and external sources: `RESULTS_PHASE9.md`; every table and figure:
+and external sources: `docs/RESULTS_PHASE9.md`; every table and figure:
 `results/phase9/`.
 
 **A stronger classical baseline.** Wald's sequential probability ratio test,
@@ -202,15 +209,40 @@ intervals are 95% speaker-level paired bootstraps (1,000 resamples).
 Summaries: `results/phase10/SUMMARY_E1_E2_E5.md`, `SUMMARY_E3_E4.md`,
 `tables_all.md`.
 
+## On the watch
+
+The encoder and the PPO policy were exported to ONNX and run on a Samsung
+Galaxy Watch (SM-L325F, Wear OS 6). The scripts are in `deploy/`; the full
+write-up, including how to rebuild the exports, is `deploy/README.md`.
+
+- **Precision.** Half precision (fp16) halves the encoder to 46.51 MB and
+  changes none of the 3,200 held-out decisions of the shipped policy (seed 11);
+  int8 (21.87 MB) would flip 15 and raise FAR from 2.03% to 2.33%. On all ten
+  benchmark clips the watch makes the same decision as Python.
+- **Latency.** Median 434 ms per one-second chunk for the encoder (90th
+  percentile 440 ms) and 0.4 ms for the policy, so it keeps up with real time;
+  two 10-minute runs on battery stayed at 433-435 ms.
+- **Energy (estimates).** About 0.28-0.32 J per chunk, giving 0.35 J per PPO
+  decision, 0.45 J for the hand-tuned rule and 1.50 J for always listening for
+  five seconds. These cover computation only: the benchmark used a synthetic
+  signal, excludes the microphone, and relies on an irregularly updated
+  battery counter.
+- **Noise.** With DEMAND noise mixed in at 5 dB SNR, FRR reaches 7.5%.
+
+Device results: `results/benchmarks/`. Reference inputs and outputs for the
+on-device parity checks: `deploy/reference/` (LibriSpeech clips and DEMAND
+noise only).
+
 ## How to run it
 
-Set up the environment. The project was developed on Windows with CPU-only
-PyTorch.
+Set up the environment. The project was developed on Windows with Python 3.14
+and CPU-only PyTorch (see the note at the top of `requirements.txt`).
 
 ```
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+pip install -r deploy/requirements-deploy.txt   # only for the deploy/ scripts
 ```
 
 The LibriSpeech corpus is not included in this repository, and neither are the
@@ -298,7 +330,7 @@ python -m src.p7_eval --self-test   the collapse detector fires, 4 checks
 python -m src.test_p9_metrics       Phase 9 metrics against hand-worked cases, 29 checks
 python -m src.test_p9_sprt          SPRT formulas, Wald's guarantee, leakage, 19 checks
 python -m src.test_p9_voxceleb      VoxCeleb data, scoring, frozen methods, confidence and capped rules, 29 checks
-python -m deploy.test_deploy        deployment exports and parity, 14 checks
+python -m deploy.test_deploy        deployment exports and parity, 16 checks
 ```
 
 The three trained PPO policies are included, as `models/ppo_seed11.zip`,
@@ -365,18 +397,26 @@ src/
   test_p9_*.py           phase 9 tests: metrics 29, SPRT 19, VoxCeleb 29
   p2_record.py           phase 2, personal recording. Unused, kept for reference.
 
+deploy/                  ONNX export, fp16/int8 precision checks, parity reference
+                         data, noise evaluation and the watch benchmarks
+                         (see deploy/README.md)
 models/ppo_seed*.zip     the three trained PPO policies, one per seed
 data/*.json              speaker and utterance manifests, public LibriSpeech IDs
 results/tables/          every numeric result as CSV, plus all_tables.md
 results/figures/         the figures this README and the write-up use
 results/phase9/          every Phase 9 table, figure, run record and environment log
 results/phase10/         every Phase 10 result as CSV/JSON plus the summaries
+results/benchmarks/      on-device latency, energy and parity results
+docs/                    walkthrough and lab notes (below)
 ```
 
-`GUIDE.md` is a step-by-step walkthrough of every phase with expected runtimes
-and outputs. `PROGRESS_SUMMARY.md` is the current state of the argument, the
-four findings, and the open questions. `RESULTS_LOG.md` is the phase-by-phase
-lab notebook, with dated results and the design decisions behind them.
+The files in `docs/` are working notes kept as a record of how the project
+developed; dated statements in them reflect the time they were written.
+`docs/GUIDE.md` is a step-by-step walkthrough of every phase with expected
+runtimes and outputs. `docs/PROGRESS_SUMMARY.md` is the state of the argument
+as of September 2026. `docs/RESULTS_LOG.md` is the phase-by-phase lab notebook,
+with dated results and the design decisions behind them.
+`docs/RESULTS_PHASE9.md` is the full Phase 9 write-up.
 
 ## Limitations
 
@@ -386,8 +426,9 @@ phrased narrowly.
 - LibriSpeech is clean read speech, studio-quality audiobook narration. Real
   wearable audio is noisier, more spontaneous, and further from the microphone.
   These numbers are an optimistic ceiling.
-- No personal or wearable audio was used at all. The watch microphone question
-  is untested, and ethics approval for voice collection is still outstanding.
+- No personal voice recordings were collected or used. The watch tests used
+  LibriSpeech clips and a synthetic signal, so the watch microphone itself is
+  untested.
 - Raw accuracy is misleading here. The evaluation pool is 6.2% genuine, so
   "always reject" scores 93.75% while being useless. Balanced accuracy is the
   figure to read.
@@ -427,6 +468,23 @@ The design decisions, methodology and analysis are mine, and every result
 reported here is produced by the code in this repository and checked by the test
 suite.
 
+## Citation
+
+```
+A. Shah and F. Ahamed, "Variable-Length Speaker Verification on Wearables:
+Reinforcement Learning and Sequential Stopping Baselines," in Proc. IEEE
+ICCA, 2026.
+```
+
+Machine-readable details are in `CITATION.cff`.
+
 ## License
 
-Academic research project, not licensed for reuse.
+The code is released under the MIT License (see `LICENSE`).
+
+Data are not included and keep their own licences: LibriSpeech (CC BY 4.0,
+https://www.openslr.org/12/), VoxCeleb1 (see the official VoxCeleb page) and
+DEMAND (https://zenodo.org/records/1227121). The short reference clips in
+`deploy/reference/` are derived from LibriSpeech and DEMAND. The pretrained
+ECAPA-TDNN encoder is SpeechBrain's `speechbrain/spkrec-ecapa-voxceleb`,
+downloaded on first run under its own licence.

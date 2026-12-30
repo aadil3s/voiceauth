@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "voiceauth: code for Variable-Length Speaker Verification on Wearables"
+authors:
+  - family-names: Shah
+    given-names: Aadil
+    affiliation: Western Sydney University
+  - family-names: Ahamed
+    given-names: Farhad
+    affiliation: Western Sydney University
+repository-code: "https://github.com/aadil3s/voiceauth"
+license: MIT
+date-released: 2026-12-31
+preferred-citation:
+  type: conference-paper
+  title: "Variable-Length Speaker Verification on Wearables: Reinforcement Learning and Sequential Stopping Baselines"
+  authors:
+    - family-names: Shah
+      given-names: Aadil
+    - family-names: Ahamed
+      given-names: Farhad
+  conference:
+    name: "IEEE ICCA 2026"
+  year: 2026
